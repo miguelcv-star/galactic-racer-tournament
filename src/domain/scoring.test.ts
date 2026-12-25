@@ -85,6 +85,18 @@ describe('torneo', () => {
   })
 })
 
+describe('torneo por victorias', () => {
+  const meta = t({ targetWins: 2, giraCount: 0, criterion: 'wins' })
+  const win = (order: number, character: string) => gira(order, [{ ana: 1, beto: 2 }], { ana: character, beto: 'x' })
+  it('no termina por número de giras ni con personaje repetido', () => {
+    const repeated = [win(1, 'sebulba'), win(2, 'sebulba'), win(3, 'sebulba')]
+    expect(tournamentChampions(meta, repeated)).toEqual([])
+  })
+  it('gana quien llega primero a la meta', () => {
+    expect(tournamentChampions(meta, [win(1, 'sebulba'), win(2, 'gasgano')])).toEqual(['ana'])
+  })
+})
+
 describe('temporada y estadísticas', () => {
   const data = league([t({ giraCount: 1 })], [gira(1, [{ ana: 1, beto: 0 }], sebulba)])
   it('suma carreras, bono de gira y bono de torneo', () => {

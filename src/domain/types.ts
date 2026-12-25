@@ -21,6 +21,10 @@ export interface Tournament {
   name: string
   playerIds: string[]
   giraCount: number
+  /** Si está, el torneo no tiene giras fijas: termina cuando alguien suma estas victorias válidas. */
+  targetWins?: number
+  /** Si está, todas las giras del torneo son de este tipo. */
+  vehicle?: Vehicle
   entryMode: EntryMode
   criterion: Criterion
   /** Ganar otra vez con el mismo personaje no cuenta. Si falta, se aplica. */

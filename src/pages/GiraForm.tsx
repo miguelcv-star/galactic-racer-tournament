@@ -9,7 +9,7 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
   const isFinal = tournament.entryMode === 'final'
   const others = girasOf(tournament, league.giras).filter((g) => g.id !== gira?.id)
   const [id] = useState(() => gira?.id ?? crypto.randomUUID())
-  const [vehicle, setVehicle] = useState<Vehicle>(gira?.vehicle ?? 'speeder')
+  const [vehicle, setVehicle] = useState<Vehicle>(gira?.vehicle ?? tournament.vehicle ?? 'speeder')
   const [characters, setCharacters] = useState<Record<string, string>>(gira?.characters ?? {})
   const [races, setRaces] = useState<Positions[]>(() => (isFinal ? [gira?.final ?? {}] : gira?.races.length ? gira.races : [{}]))
 
@@ -52,7 +52,7 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
     <form className="panel" onSubmit={save}>
       <h2>{gira ? `Editar gira ${gira.order}` : `Nueva gira ${draft.order}`}</h2>
       <label>Tipo de gira
-        <select value={vehicle} onChange={(e) => { setVehicle(e.target.value as Vehicle); setCharacters({}) }}>
+        <select value={vehicle} disabled={!!tournament.vehicle} onChange={(e) => { setVehicle(e.target.value as Vehicle); setCharacters({}) }}>
           <option value="speeder">Multiplayer Tour (speeders)</option>
           <option value="pod">Podracing Tour</option>
         </select>

@@ -136,10 +136,32 @@ export function tournamentStandings(t: Tournament, giras: Gira[]): Row[] {
 
 export const girasOf = (t: Tournament, giras: Gira[]) => giras.filter((g) => g.tournamentId === t.id)
 
-export const isFinished = (t: Tournament, giras: Gira[]) => girasOf(t, giras).length >= t.giraCount
+/** En torneos por victorias: el primero en llegar a la meta. */
+function firstToTarget(t: Tournament, giras: Gira[]): string | null {
+  const wins = new Map<string, number>()
+  for (const { winnerId, voided } of giraOutcomes(t, giras)) {
+    if (!winnerId || voided) continue
+    const total = (wins.get(winnerId) ?? 0) + 1
+    if (total >= t.targetWins!) return winnerId
+    wins.set(winnerId, total)
+  }
+  return null
+}
+
+export const isFinished = (t: Tournament, giras: Gira[]) =>
+  t.targetWins ? firstToTarget(t, giras) !== null : girasOf(t, giras).length >= t.giraCount
+
+/** Texto corto del avance, p. ej. "gira 2 de 3" o "5 giras · meta 8 victorias". */
+export function progress(t: Tournament, giras: Gira[]): string {
+  const played = girasOf(t, giras).length
+  return t.targetWins
+    ? `${played} ${played === 1 ? 'gira' : 'giras'} · meta ${t.targetWins} victorias`
+    : `${played}/${t.giraCount} giras`
+}
 
 export function tournamentChampions(t: Tournament, giras: Gira[]): string[] {
   if (!isFinished(t, giras)) return []
+  if (t.targetWins) return [firstToTarget(t, giras)!]
   return tournamentStandings(t, giras).filter((r) => r.rank === 1).map((r) => r.playerId)
 }
 

@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { PodracingBanner } from '../components/art'
 import { useLeague } from '../data/context'
 import { store } from '../data/store'
-import { DEFAULT_RACE_POINTS, girasOf, isFinished, scaledPoints, tournamentChampions } from '../domain/scoring'
-import type { Criterion, EntryMode } from '../domain/types'
+import { DEFAULT_RACE_POINTS, isFinished, progress, scaledPoints, tournamentChampions } from '../domain/scoring'
+import type { Criterion, EntryMode, Vehicle } from '../domain/types'
 
 const parseTable = (text: string) => text.split(/[\s,;]+/).filter(Boolean).map(Number)
 
@@ -14,6 +14,9 @@ export default function Tournaments() {
   const [name, setName] = useState('')
   const [playerIds, setPlayers] = useState<string[]>([])
   const [giraCount, setGiraCount] = useState(3)
+  const [byTarget, setByTarget] = useState(false)
+  const [targetWins, setTargetWins] = useState(8)
+  const [vehicle, setVehicle] = useState<Vehicle | ''>('')
   const [entryMode, setEntryMode] = useState<EntryMode>('races')
   const [criterion, setCriterion] = useState<Criterion>('points')
   const [uniqueWinner, setUniqueWinner] = useState(true)
@@ -26,7 +29,7 @@ export default function Tournaments() {
   const racePoints = parseTable(raceTable)
   const suggestedGiraTable = scaledPoints(racePoints, racesPerGira).join(', ')
   const giraPoints = parseTable(giraTable || suggestedGiraTable)
-  const valid = name.trim() && playerIds.length >= 2 && giraCount >= 1
+  const valid = name.trim() && playerIds.length >= 2 && (byTarget ? targetWins >= 1 : giraCount >= 1)
     && racePoints.length > 0 && [...racePoints, ...giraPoints].every(Number.isFinite)
 
   const create = async (e: FormEvent) => {
@@ -34,7 +37,9 @@ export default function Tournaments() {
     if (!valid || !activeSeason) return
     const id = crypto.randomUUID()
     const ok = await run(() => store.save('tournaments', {
-      id, seasonId: activeSeason.id, name: name.trim(), playerIds, giraCount, entryMode, criterion,
+      id, seasonId: activeSeason.id, name: name.trim(), playerIds, entryMode,
+      giraCount: byTarget ? 0 : giraCount, criterion: byTarget ? 'wins' : criterion,
+      ...(byTarget && { targetWins }), ...(vehicle && { vehicle }),
       uniqueWinner, racePoints, giraPoints, giraBonus, tournamentBonus, createdAt: Date.now(),
     } as { id: string }))
     if (ok) navigate(`/torneos/${id}`)
@@ -55,7 +60,7 @@ export default function Tournaments() {
                 <span>{league.seasons.find((s) => s.id === t.seasonId)?.name}</span>
                 <span>{isFinished(t, league.giras)
                   ? `🏆 ${tournamentChampions(t, league.giras).map(nameOf).join(' y ')}`
-                  : `En curso: ${girasOf(t, league.giras).length}/${t.giraCount} giras`}</span>
+                  : `En curso: ${progress(t, league.giras)}`}</span>
               </Link>
             </li>
           ))}
@@ -89,19 +94,36 @@ export default function Tournaments() {
               : 'Se puede ganar varias veces con el mismo personaje.'}</small>
           </label>
           <div className="grid2">
-            <label>Número de giras<input type="number" min="1" value={giraCount} onChange={(e) => setGiraCount(+e.target.value)} /></label>
+            <label>El torneo termina
+              <select value={byTarget ? 'wins' : 'giras'} onChange={(e) => setByTarget(e.target.value === 'wins')}>
+                <option value="giras">Tras un número de giras</option>
+                <option value="wins">Al llegar a N victorias</option>
+              </select>
+            </label>
+            {byTarget
+              ? <label>Victorias para ganar<input type="number" min="1" value={targetWins} onChange={(e) => setTargetWins(+e.target.value)} /></label>
+              : <label>Número de giras<input type="number" min="1" value={giraCount} onChange={(e) => setGiraCount(+e.target.value)} /></label>}
+            <label>Tipo de giras
+              <select value={vehicle} onChange={(e) => setVehicle(e.target.value as Vehicle | '')}>
+                <option value="">Cualquiera</option>
+                <option value="pod">Solo podracing</option>
+                <option value="speeder">Solo speeders</option>
+              </select>
+            </label>
             <label>Registro
               <select value={entryMode} onChange={(e) => setEntryMode(e.target.value as EntryMode)}>
                 <option value="races">Carrera por carrera</option>
                 <option value="final">Solo el final de la gira</option>
               </select>
             </label>
-            <label>Gana el torneo
-              <select value={criterion} onChange={(e) => setCriterion(e.target.value as Criterion)}>
-                <option value="points">Quien sume más puntos</option>
-                <option value="wins">Quien gane más giras</option>
-              </select>
-            </label>
+            {!byTarget && (
+              <label>Gana el torneo
+                <select value={criterion} onChange={(e) => setCriterion(e.target.value as Criterion)}>
+                  <option value="points">Quien sume más puntos</option>
+                  <option value="wins">Quien gane más giras</option>
+                </select>
+              </label>
+            )}
             <label>Bono por gira ganada<input type="number" min="0" value={giraBonus} onChange={(e) => setGiraBonus(+e.target.value)} /></label>
             <label>Bono por torneo ganado<input type="number" min="0" value={tournamentBonus} onChange={(e) => setTournamentBonus(+e.target.value)} /></label>
           </div>

@@ -3,7 +3,7 @@ import { Gallery, Hero, Planets } from '../components/art'
 import { Bars } from '../components/charts'
 import { Standings } from '../components/Standings'
 import { useLeague } from '../data/context'
-import { girasOf, isFinished, seasonStandings } from '../domain/scoring'
+import { isFinished, progress, seasonStandings } from '../domain/scoring'
 
 export default function Home() {
   const { league, activeSeason, nameOf } = useLeague()
@@ -42,7 +42,7 @@ export default function Home() {
         {current.length === 0 && <p className="muted">No hay torneos abiertos. <Link to="/torneos">Crear uno</Link></p>}
         <ul className="cards">
           {current.map((t) => (
-            <li key={t.id}><Link to={`/torneos/${t.id}`}><strong>{t.name}</strong><span>Gira {girasOf(t, league.giras).length} de {t.giraCount}</span></Link></li>
+            <li key={t.id}><Link to={`/torneos/${t.id}`}><strong>{t.name}</strong><span>{progress(t, league.giras)}</span></Link></li>
           ))}
         </ul>
       </section>

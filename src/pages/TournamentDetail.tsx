@@ -4,7 +4,7 @@ import { Emblem } from '../components/art'
 import { Standings } from '../components/Standings'
 import { useLeague } from '../data/context'
 import { store } from '../data/store'
-import { giraOutcomes, giraResults, isFinished, spentCharacters, tournamentChampions, tournamentStandings } from '../domain/scoring'
+import { giraOutcomes, giraResults, isFinished, progress, spentCharacters, tournamentChampions, tournamentStandings } from '../domain/scoring'
 import type { Gira } from '../domain/types'
 import GiraForm from './GiraForm'
 
@@ -35,7 +35,7 @@ export default function TournamentDetail() {
     <>
       <h1>{tournament.name}</h1>
       <p className="muted">
-        {season?.name} · {outcomes.length}/{tournament.giraCount} giras · gana {tournament.criterion === 'wins' ? 'quien gane más giras' : 'quien sume más puntos'}
+        {season?.name} · {progress(tournament, league.giras)} · gana {tournament.targetWins ? 'quien llegue primero a la meta' : tournament.criterion === 'wins' ? 'quien gane más giras' : 'quien sume más puntos'}
         {' '}· bono gira {tournament.giraBonus} · bono torneo {tournament.tournamentBonus}
       </p>
       {finished && <p className="champion">🏆 Campeón: <strong>{tournamentChampions(tournament, league.giras).map(nameOf).join(' y ')}</strong></p>}
@@ -45,13 +45,14 @@ export default function TournamentDetail() {
         <Standings rows={tournamentStandings(tournament, league.giras)} />
       </section>
 
-      {tournament.uniqueWinner !== false && <section className="panel">
-        <h2>Personajes gastados</h2>
+      {(tournament.uniqueWinner !== false || tournament.targetWins) && <section className="panel">
+        <h2>{tournament.targetWins ? 'Avance y personajes gastados' : 'Personajes gastados'}</h2>
         <p className="muted">Ganar de nuevo con uno de estos no cuenta como victoria.</p>
         <ul className="spent">
           {tournament.playerIds.map((p) => (
             <li key={p}>
               <strong>{nameOf(p)}</strong>
+              {tournament.targetWins && <span className="warn">{outcomes.filter((o) => o.winnerId === p && !o.voided).length} de {tournament.targetWins} victorias</span>}
               {(spent[p] ?? []).map((c) => <span key={c} className="chip"><Emblem id={c} name={characterName(c)} size={24} />{characterName(c)}</span>)}
               {!spent[p] && <span className="muted">ninguno</span>}
             </li>
