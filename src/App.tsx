@@ -26,7 +26,7 @@ function Layout() {
           : <button className="ghost" onClick={() => run(() => store.login())}>Entrar con Google</button>)}
       </header>
       {store.demo && <p className="notice">Modo demo: los datos se guardan solo en este navegador hasta conectar Firebase.</p>}
-      {!store.demo && session.name && !session.canEdit && <p className="notice">Tu cuenta aún no está invitada: puedes ver, pero no editar.</p>}
+      {!store.demo && session.name && !session.canEdit && <p className="notice">Tu cuenta no tiene permiso de admin: puedes ver, pero no editar.</p>}
       <main>
         <Routes>
           <Route path="/" element={<Home />} />

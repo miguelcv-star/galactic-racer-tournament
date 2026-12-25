@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Emblem } from '../components/art'
 import { slug } from '../data/characters'
 import { useLeague } from '../data/context'
-import { store, type Member } from '../data/store'
+import { store } from '../data/store'
 import type { Vehicle } from '../domain/types'
 
 export default function Settings() {
@@ -11,9 +11,9 @@ export default function Settings() {
   const [character, setCharacter] = useState('')
   const [vehicle, setVehicle] = useState<Vehicle>('speeder')
   const [email, setEmail] = useState('')
-  const [members, setMembers] = useState<Member[]>([])
+  const [admins, setAdmins] = useState<string[]>([])
 
-  useEffect(() => (session.isAdmin ? store.watchMembers(setMembers) : undefined), [session.isAdmin])
+  useEffect(() => (session.canEdit ? store.watchAdmins(setAdmins) : undefined), [session.canEdit])
 
   const addPlayer = async (e: FormEvent) => {
     e.preventDefault()
@@ -25,9 +25,9 @@ export default function Settings() {
     if (!id || league.characters.some((c) => c.id === id)) return
     if (await run(() => store.save('characters', { id, name: character.trim(), vehicle } as { id: string }))) setCharacter('')
   }
-  const addMember = async (e: FormEvent) => {
+  const addAdmin = async (e: FormEvent) => {
     e.preventDefault()
-    if (await run(() => store.saveMember({ email: email.trim().toLowerCase(), role: 'member' }))) setEmail('')
+    if (await run(() => store.addAdmin(email.trim().toLowerCase()))) setEmail('')
   }
   const inUse = (id: string) => league.tournaments.some((t) => t.playerIds.includes(id))
 
@@ -52,20 +52,23 @@ export default function Settings() {
         )}
       </section>
 
-      {session.isAdmin && !store.demo && (
+      {session.canEdit && !store.demo && (
         <section className="panel">
-          <h2>Quién puede registrar resultados</h2>
+          <h2>Administradores</h2>
+          <p className="muted">Solo ellos pueden registrar y cambiar datos. Los demás ven todo sin iniciar sesión.</p>
           <ul className="spent">
-            {members.map((m) => (
-              <li key={m.email}>
-                {m.email} <span className="muted">{m.role === 'admin' ? 'admin' : ''}</span>
-                {m.role !== 'admin' && <button className="ghost" onClick={() => run(() => store.removeMember(m.email))}>Quitar</button>}
+            {admins.map((a) => (
+              <li key={a}>
+                {a}
+                {a === store.email()
+                  ? <span className="muted">(tú)</span>
+                  : <button className="ghost" onClick={() => confirm(`¿Quitar el permiso de admin a ${a}?`) && run(() => store.removeAdmin(a))}>Quitar</button>}
               </li>
             ))}
           </ul>
-          <form className="row" onSubmit={addMember}>
+          <form className="row" onSubmit={addAdmin}>
             <input type="email" aria-label="Correo de Google" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="correo@gmail.com" required />
-            <button>Invitar</button>
+            <button>Dar permiso de admin</button>
           </form>
         </section>
       )}

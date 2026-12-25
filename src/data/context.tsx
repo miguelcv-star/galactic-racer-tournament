@@ -17,7 +17,7 @@ const Context = createContext<Value | null>(null)
 
 export function LeagueProvider({ children }: { children: ReactNode }) {
   const [league, setLeague] = useState<League | null>(null)
-  const [session, setSession] = useState<Session>({ name: null, canEdit: false, isAdmin: false })
+  const [session, setSession] = useState<Session>({ name: null, canEdit: false })
   const [error, setError] = useState('')
 
   useEffect(() => store.watch(setLeague, (e) => setError(`No se pudieron leer los datos: ${e.message}`)), [])

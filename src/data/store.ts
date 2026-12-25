@@ -7,8 +7,8 @@ import type { League } from '../domain/types'
 import { firebaseConfig } from './firebaseConfig'
 
 export type CollectionName = keyof League
-export interface Session { name: string | null; canEdit: boolean; isAdmin: boolean }
-export interface Member { email: string; role: 'admin' | 'member' }
+/** canEdit: la cuenta está en la lista de admins. */
+export interface Session { name: string | null; canEdit: boolean }
 
 export interface Store {
   demo: boolean
@@ -18,9 +18,10 @@ export interface Store {
   remove(name: CollectionName, id: string): Promise<void>
   login(): Promise<void>
   logout(): Promise<void>
-  watchMembers(onData: (m: Member[]) => void): () => void
-  saveMember(m: Member): Promise<void>
-  removeMember(email: string): Promise<void>
+  email(): string | null
+  watchAdmins(onData: (emails: string[]) => void): () => void
+  addAdmin(email: string): Promise<void>
+  removeAdmin(email: string): Promise<void>
 }
 
 const NAMES: CollectionName[] = ['players', 'characters', 'seasons', 'tournaments', 'giras']
@@ -52,7 +53,7 @@ function localStore(): Store {
       return () => { listeners.delete(onData) }
     },
     watchSession(onSession) {
-      onSession({ name: 'Demo', canEdit: true, isAdmin: true })
+      onSession({ name: 'Demo', canEdit: true })
       return () => {}
     },
     async save(name, item) {
@@ -62,9 +63,10 @@ function localStore(): Store {
     async remove(name, id) { update(name, (items) => items.filter((x) => x.id !== id)) },
     async login() {},
     async logout() {},
-    watchMembers(onData) { onData([]); return () => {} },
-    async saveMember() {},
-    async removeMember() {},
+    email: () => null,
+    watchAdmins(onData) { onData([]); return () => {} },
+    async addAdmin() {},
+    async removeAdmin() {},
   }
 }
 
@@ -87,13 +89,13 @@ function cloudStore(config: NonNullable<typeof firebaseConfig>): Store {
     },
     watchSession(onSession) {
       return onAuthStateChanged(auth, async (user) => {
-        if (!user?.email) return onSession({ name: null, canEdit: false, isAdmin: false })
+        if (!user?.email) return onSession({ name: null, canEdit: false })
         const name = user.displayName ?? 'Piloto'
         try {
-          const member = await getDoc(doc(db, 'members', user.email.toLowerCase()))
-          onSession({ name, canEdit: member.exists(), isAdmin: member.data()?.role === 'admin' })
+          const admin = await getDoc(doc(db, 'admins', user.email.toLowerCase()))
+          onSession({ name, canEdit: admin.exists() })
         } catch {
-          onSession({ name, canEdit: false, isAdmin: false })
+          onSession({ name, canEdit: false })
         }
       })
     },
@@ -104,13 +106,12 @@ function cloudStore(config: NonNullable<typeof firebaseConfig>): Store {
     async remove(name, id) { await deleteDoc(doc(db, name, id)) },
     async login() { await signInWithPopup(auth, new GoogleAuthProvider()) },
     async logout() { await signOut(auth) },
-    watchMembers(onData) {
-      return onSnapshot(collection(db, 'members'),
-        (snap) => onData(snap.docs.map((d) => ({ email: d.id, role: d.data().role }))),
-        () => onData([]))
+    email: () => auth.currentUser?.email?.toLowerCase() ?? null,
+    watchAdmins(onData) {
+      return onSnapshot(collection(db, 'admins'), (snap) => onData(snap.docs.map((d) => d.id)), () => onData([]))
     },
-    async saveMember(m) { await setDoc(doc(db, 'members', m.email), { role: m.role }) },
-    async removeMember(email) { await deleteDoc(doc(db, 'members', email)) },
+    async addAdmin(email) { await setDoc(doc(db, 'admins', email), { addedAt: serverTimestamp() }) },
+    async removeAdmin(email) { await deleteDoc(doc(db, 'admins', email)) },
   }
 }
 

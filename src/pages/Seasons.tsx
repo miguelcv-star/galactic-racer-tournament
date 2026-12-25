@@ -55,7 +55,7 @@ export default function Seasons() {
           {s.status === 'closed' && <p className="champion">🏆 {s.championIds.length ? s.championIds.map(nameOf).join(' y ') : 'Sin campeón'}</p>}
           <Standings rows={seasonStandings(league, s)} showTournaments />
           {session.canEdit && s.status === 'active' && <button onClick={() => close(s)}>Cerrar temporada</button>}
-          {session.isAdmin && s.status === 'closed' && !activeSeason && <button className="ghost" onClick={() => reopen(s)}>Reabrir</button>}
+          {session.canEdit && s.status === 'closed' && !activeSeason && <button className="ghost" onClick={() => reopen(s)}>Reabrir</button>}
         </section>
       ))}
     </>

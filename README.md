@@ -23,12 +23,19 @@ Sin esto la página funciona en **modo demo** y cada navegador guarda sus propio
 3. **Authentication → Settings → Authorized domains:** añade `miguelcv-star.github.io`.
 4. **Firestore Database:** crea la base de datos en modo producción.
 5. **Firestore → Rules:** pega el contenido de `firestore.rules` y publica.
-6. **Firestore → Data:** crea la colección `members`; el ID del documento es tu correo de Google
-   en minúsculas y el campo es `role` (texto) = `admin`.
+6. **Firestore → Data:** crea la colección `admins`; el ID del documento es tu correo de Google
+   en minúsculas (añade cualquier campo, por ejemplo `owner` = `true`).
 7. **Configuración del proyecto → Tus apps → Web:** registra la app y copia `firebaseConfig`
    en `src/data/firebaseConfig.ts`. Haz commit y push.
 
-Después, entra con Google e invita a tus amigos desde **Ajustes**.
+Después, entra con Google. Desde **Ajustes** puedes dar o quitar el permiso de admin.
+
+## Permisos
+
+- **Cualquiera con el enlace:** ve clasificaciones y estadísticas, sin iniciar sesión.
+- **Admin:** crea temporadas, torneos y pilotos, carga resultados y gestiona los admins.
+
+En modo demo no hay permisos, porque cada navegador solo cambia sus propios datos.
 
 ## Reglas de la liga
 
