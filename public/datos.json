@@ -28,6 +28,51 @@
       "championIds": []
     }
   ],
-  "tournaments": [],
+  "tournaments": [
+    {
+      "id": "e2195fc8-cd16-4de0-8ed6-764ccbea9e67",
+      "seasonId": "361fb3e3-9bc5-4484-959b-9ffcd96fa70f",
+      "name": "Copa post navidad",
+      "playerIds": [
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a"
+      ],
+      "giraCount": 5,
+      "entryMode": "final",
+      "criterion": "wins",
+      "uniqueWinner": true,
+      "racePoints": [
+        15,
+        12,
+        10,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "giraPoints": [
+        60,
+        48,
+        40,
+        32,
+        28,
+        24,
+        20,
+        16,
+        12,
+        8,
+        4,
+        0
+      ],
+      "giraBonus": 10,
+      "tournamentBonus": 25,
+      "createdAt": 1798236498773
+    }
+  ],
   "giras": []
 }
