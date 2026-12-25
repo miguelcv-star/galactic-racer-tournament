@@ -74,5 +74,66 @@
       "createdAt": 1798236498773
     }
   ],
-  "giras": []
+  "giras": [
+    {
+      "id": "3e1610e6-99d9-4843-954a-c6d7db7ef1ff",
+      "tournamentId": "e2195fc8-cd16-4de0-8ed6-764ccbea9e67",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "sebulba",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ody-mandrell"
+      },
+      "order": 1,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 2
+      }
+    },
+    {
+      "id": "0e070332-bcf0-40ea-8472-0255451e0ee7",
+      "tournamentId": "e2195fc8-cd16-4de0-8ed6-764ccbea9e67",
+      "vehicle": "pod",
+      "characters": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ben-quadinaros",
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "sebulba"
+      },
+      "order": 2,
+      "races": [],
+      "final": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
+      }
+    },
+    {
+      "id": "db638cdd-0982-4eb7-95b7-ebf0ce0846c2",
+      "tournamentId": "e2195fc8-cd16-4de0-8ed6-764ccbea9e67",
+      "vehicle": "pod",
+      "characters": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "sebulba",
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "ody-mandrell"
+      },
+      "order": 3,
+      "races": [],
+      "final": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
+      }
+    },
+    {
+      "id": "76253fe8-0ce1-4d76-8366-f9d5cc608dac",
+      "tournamentId": "e2195fc8-cd16-4de0-8ed6-764ccbea9e67",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "ody-mandrell",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ody-mandrell"
+      },
+      "order": 4,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1
+      }
+    }
+  ]
 }
