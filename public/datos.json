@@ -30,14 +30,14 @@
   ],
   "tournaments": [
     {
-      "id": "e2195fc8-cd16-4de0-8ed6-764ccbea9e67",
+      "id": "ce9c9f52-bdaf-45cd-ac0e-8f2f317de80f",
       "seasonId": "361fb3e3-9bc5-4484-959b-9ffcd96fa70f",
       "name": "Copa post navidad",
       "playerIds": [
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea",
         "5a81d6dc-e408-487c-a4dc-ba858e58749a"
       ],
-      "giraCount": 5,
+      "giraCount": 8,
       "entryMode": "final",
       "criterion": "wins",
       "uniqueWinner": true,
@@ -56,32 +56,32 @@
         0
       ],
       "giraPoints": [
+        90,
+        72,
         60,
         48,
-        40,
-        32,
-        28,
+        42,
+        36,
+        30,
         24,
-        20,
-        16,
+        18,
         12,
-        8,
-        4,
+        6,
         0
       ],
-      "giraBonus": 10,
-      "tournamentBonus": 25,
-      "createdAt": 1798236498773
+      "giraBonus": 0,
+      "tournamentBonus": 0,
+      "createdAt": 1798237213172
     }
   ],
   "giras": [
     {
-      "id": "3e1610e6-99d9-4843-954a-c6d7db7ef1ff",
-      "tournamentId": "e2195fc8-cd16-4de0-8ed6-764ccbea9e67",
+      "id": "9b9c928d-af7e-49e9-8c6e-2ecffcaae938",
+      "tournamentId": "ce9c9f52-bdaf-45cd-ac0e-8f2f317de80f",
       "vehicle": "pod",
       "characters": {
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "sebulba",
-        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ody-mandrell"
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ben-quadinaros"
       },
       "order": 1,
       "races": [],
@@ -91,38 +91,38 @@
       }
     },
     {
-      "id": "0e070332-bcf0-40ea-8472-0255451e0ee7",
-      "tournamentId": "e2195fc8-cd16-4de0-8ed6-764ccbea9e67",
+      "id": "4858e27b-0722-4045-83a5-44d7a04bca65",
+      "tournamentId": "ce9c9f52-bdaf-45cd-ac0e-8f2f317de80f",
       "vehicle": "pod",
       "characters": {
-        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ben-quadinaros",
-        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "sebulba"
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "sebulba",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ben-quadinaros"
       },
       "order": 2,
       "races": [],
       "final": {
-        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
-        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1
       }
     },
     {
-      "id": "db638cdd-0982-4eb7-95b7-ebf0ce0846c2",
-      "tournamentId": "e2195fc8-cd16-4de0-8ed6-764ccbea9e67",
+      "id": "d3de3dca-e039-4a01-bd5a-a6e2a080f9b1",
+      "tournamentId": "ce9c9f52-bdaf-45cd-ac0e-8f2f317de80f",
       "vehicle": "pod",
       "characters": {
-        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "sebulba",
-        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "ody-mandrell"
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "ody-mandrell",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "sebulba"
       },
       "order": 3,
       "races": [],
       "final": {
-        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
-        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1
       }
     },
     {
-      "id": "76253fe8-0ce1-4d76-8366-f9d5cc608dac",
-      "tournamentId": "e2195fc8-cd16-4de0-8ed6-764ccbea9e67",
+      "id": "6d2b9cb9-4933-42b1-b3c3-26547237c364",
+      "tournamentId": "ce9c9f52-bdaf-45cd-ac0e-8f2f317de80f",
       "vehicle": "pod",
       "characters": {
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "ody-mandrell",
@@ -131,8 +131,8 @@
       "order": 4,
       "races": [],
       "final": {
-        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2,
-        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
       }
     }
   ]
