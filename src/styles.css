@@ -98,3 +98,5 @@ tr.leader td { background: #f2b13414; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .6rem; }
 .gallery img { display: block; width: 100%; height: 160px; object-fit: contain; background: #05070f; border: 1px solid var(--line); }
 .gallery a:hover img { border-color: var(--cyan); }
+label, fieldset { min-width: 0; } label > select, label > input { width: 100%; min-width: 0; }
+label.check > input { width: auto; }

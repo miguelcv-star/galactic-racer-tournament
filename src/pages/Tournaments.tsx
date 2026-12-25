@@ -81,9 +81,12 @@ export default function Tournaments() {
           </fieldset>
           <label>Modalidad de personajes
             <select value={uniqueWinner ? 'unique' : 'free'} onChange={(e) => setUniqueWinner(e.target.value === 'unique')}>
-              <option value="unique">Personaje ganador no repite: quien gana con un personaje no vuelve a sumar victoria con él</option>
-              <option value="free">Libre: se puede ganar varias veces con el mismo</option>
+              <option value="unique">Personaje ganador no repite</option>
+              <option value="free">Libre</option>
             </select>
+            <small>{uniqueWinner
+              ? 'Quien gana con un personaje no vuelve a sumar victoria con él en este torneo.'
+              : 'Se puede ganar varias veces con el mismo personaje.'}</small>
           </label>
           <div className="grid2">
             <label>Número de giras<input type="number" min="1" value={giraCount} onChange={(e) => setGiraCount(+e.target.value)} /></label>
