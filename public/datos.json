@@ -72,6 +72,52 @@
       "giraBonus": 0,
       "tournamentBonus": 0,
       "createdAt": 1798237213172
+    },
+    {
+      "id": "aaebfc29-75cf-4a3d-90a3-b2a4fceec476",
+      "seasonId": "361fb3e3-9bc5-4484-959b-9ffcd96fa70f",
+      "name": "Copa post Navidad",
+      "playerIds": [
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a"
+      ],
+      "entryMode": "final",
+      "giraCount": 0,
+      "criterion": "wins",
+      "targetWins": 8,
+      "vehicle": "pod",
+      "uniqueWinner": true,
+      "racePoints": [
+        15,
+        12,
+        10,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "giraPoints": [
+        60,
+        48,
+        40,
+        32,
+        28,
+        24,
+        20,
+        16,
+        12,
+        8,
+        4,
+        0
+      ],
+      "giraBonus": 10,
+      "tournamentBonus": 25,
+      "createdAt": 1798242890318
     }
   ],
   "giras": [
