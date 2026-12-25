@@ -134,6 +134,21 @@
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
       }
+    },
+    {
+      "id": "65f5825a-42ed-4095-8c2f-d68f6334b372",
+      "tournamentId": "ce9c9f52-bdaf-45cd-ac0e-8f2f317de80f",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "ody-mandrell",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "dud-bolt"
+      },
+      "order": 5,
+      "races": [],
+      "final": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
+      }
     }
   ]
 }
