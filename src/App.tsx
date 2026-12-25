@@ -33,7 +33,7 @@ function Layout() {
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
-      <footer>Proyecto de fans entre amigos, sin relación con Lucasfilm, Disney, Fuse Games ni Secret Mode.</footer>
+      <footer>Proyecto de fans entre amigos, sin relación con Lucasfilm, Disney, Fuse Games ni Secret Mode. Las imágenes y logotipos del juego pertenecen a sus propietarios.</footer>
     </>
   )
 }

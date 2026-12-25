@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { PodracingBanner } from '../components/art'
 import { useLeague } from '../data/context'
 import { store } from '../data/store'
 import { DEFAULT_RACE_POINTS, girasOf, isFinished, scaledPoints, tournamentChampions } from '../domain/scoring'
@@ -44,6 +45,7 @@ export default function Tournaments() {
   return (
     <>
       <h1>Torneos</h1>
+      <PodracingBanner />
       <section className="panel">
         <ul className="cards">
           {list.map((t) => (

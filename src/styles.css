@@ -90,3 +90,11 @@ tr.leader td { background: #f2b13414; }
 .tiles dd { margin: 0; font: 800 1.6rem Orbitron, sans-serif; color: var(--cyan); }
 @media (max-width: 640px) { nav { order: 3; flex-basis: 100%; } .top .brand { flex: 1; } }
 .publish { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .75rem; }
+
+/* Franjas de carrera del arte del juego */
+.top::after { content: ''; position: absolute; inset: 100% 0 auto; height: 6px; background: linear-gradient(#b4472f 0 2px, #1f6e80 2px 4px, #8fae9a 4px 6px); }
+.hero-art { object-position: center 60%; }
+.banner { display: block; width: 100%; height: clamp(150px, 28vw, 260px); object-fit: cover; margin-bottom: 1rem; border: 1px solid var(--line); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .6rem; }
+.gallery img { display: block; width: 100%; height: 160px; object-fit: contain; background: #05070f; border: 1px solid var(--line); }
+.gallery a:hover img { border-color: var(--cyan); }

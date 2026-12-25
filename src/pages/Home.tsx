@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Hero, Planets } from '../components/art'
+import { Gallery, Hero, Planets } from '../components/art'
 import { Bars } from '../components/charts'
 import { Standings } from '../components/Standings'
 import { useLeague } from '../data/context'
@@ -46,6 +46,7 @@ export default function Home() {
           ))}
         </ul>
       </section>
+      <Gallery />
     </>
   )
 }

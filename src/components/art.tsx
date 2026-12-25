@@ -2,6 +2,31 @@
 const heroFiles = import.meta.glob<string>('../media/hero.{jpg,png,webp}', { eager: true, query: '?url', import: 'default' })
 const characterFiles = import.meta.glob<string>('../media/characters/*.{jpg,png,webp}', { eager: true, query: '?url', import: 'default' })
 
+const galleryFiles = import.meta.glob<string>('../media/gallery/*.{jpg,png,webp}', { eager: true, query: '?url', import: 'default' })
+const podracingFiles = import.meta.glob<string>('../media/podracing.{jpg,png,webp}', { eager: true, query: '?url', import: 'default' })
+
+export function PodracingBanner() {
+  const image = Object.values(podracingFiles)[0]
+  return image ? <img className="banner" src={image} alt="Podracer en carrera dentro de un cañón" /> : null
+}
+
+export function Gallery() {
+  const images = Object.entries(galleryFiles).sort(([a], [b]) => a.localeCompare(b))
+  if (!images.length) return null
+  return (
+    <section className="panel">
+      <h2>Galería</h2>
+      <div className="gallery">
+        {images.map(([path, url]) => (
+          <a key={path} href={url} target="_blank" rel="noreferrer">
+            <img src={url} alt="Imagen de Galactic Racer" loading="lazy" />
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 const characterImage = (id: string) =>
   Object.entries(characterFiles).find(([path]) => path.split('/').pop()?.replace(/\.\w+$/, '') === id)?.[1]
 
