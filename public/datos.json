@@ -1,7 +1,16 @@
 {
   "players": [],
   "characters": [],
-  "seasons": [],
+  "seasons": [
+    {
+      "id": "27d938e8-f8a8-4a9b-8fbd-bb1585933bca",
+      "name": "Torneo de fin de año",
+      "start": "2026-12-25",
+      "end": "2027-03-27",
+      "status": "active",
+      "championIds": []
+    }
+  ],
   "tournaments": [],
   "giras": []
 }
