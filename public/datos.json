@@ -1,5 +1,14 @@
 {
-  "players": [],
+  "players": [
+    {
+      "id": "5a81d6dc-e408-487c-a4dc-ba858e58749a",
+      "name": "Miguel Angel Casadiego"
+    },
+    {
+      "id": "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea",
+      "name": "Luis Carlos Garzon"
+    }
+  ],
   "characters": [],
   "seasons": [
     {
