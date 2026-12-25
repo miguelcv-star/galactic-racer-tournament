@@ -53,6 +53,9 @@ describe('regla de personaje', () => {
     const more = [giras[0], gira(2, [{ ana: 2, beto: 1 }], { ana: 'gasgano', beto: 'sebulba' })]
     expect(giraOutcomes(t(), more).map((o) => o.voided)).toEqual([false, false])
   })
+  it('en modalidad libre se puede repetir', () => {
+    expect(giraOutcomes(t({ uniqueWinner: false }), giras).map((o) => o.voided)).toEqual([false, false])
+  })
   it('se libera en otro torneo', () => {
     const t2 = t({ id: 't2' })
     const again = gira(1, [{ ana: 1, beto: 2 }], sebulba, { id: 'x', tournamentId: 't2' })

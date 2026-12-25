@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useLeague } from '../data/context'
 import { store } from '../data/store'
-import { giraOutcomes, girasOf, MAX_POSITION } from '../domain/scoring'
+import { giraOutcomes, girasOf, giraWinner, MAX_POSITION, spentCharacters } from '../domain/scoring'
 import type { Gira, Positions, Tournament, Vehicle } from '../domain/types'
 
 export default function GiraForm({ tournament, gira, onDone }: { tournament: Tournament; gira: Gira | null; onDone: () => void }) {
@@ -38,6 +38,8 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
   if (missing.length) problems.push(`Falta el personaje de ${missing.map(nameOf).join(', ')}.`)
   if (!races.some((r) => Object.keys(r).length)) problems.push('Registra al menos una posición.')
 
+  const spent = spentCharacters(tournament, others)
+  const winnerId = giraWinner(tournament, draft)
   const voided = giraOutcomes(tournament, [...others, draft]).find((o) => o.gira.id === id && o.voided)
 
   const save = async (e: FormEvent) => {
@@ -70,7 +72,9 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
                 <td>
                   <select aria-label={`Personaje de ${nameOf(p)}`} value={characters[p] ?? ''} onChange={(e) => setCharacters({ ...characters, [p]: e.target.value })}>
                     <option value="">Elegir…</option>
-                    {league.characters.filter((c) => c.vehicle === vehicle).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    {league.characters.filter((c) => c.vehicle === vehicle).map((c) => <option key={c.id} value={c.id}>
+                      {c.name}{tournament.uniqueWinner !== false && spent[p]?.includes(c.id) ? ' (ya ganó con él)' : ''}
+                    </option>)}
                   </select>
                 </td>
                 {races.map((r, i) => (
@@ -93,6 +97,11 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
           {races.length > 1 && <button type="button" className="ghost" onClick={() => setRaces(races.slice(0, -1))}>− Quitar última</button>}
         </div>
       )}
+      <p className="champion">
+        {winnerId
+          ? <>🏆 Ganador de la gira: <strong>{nameOf(winnerId)}</strong> con <strong>{characters[winnerId] ? characterName(characters[winnerId]) : '(elige su personaje)'}</strong></>
+          : 'Elige personaje y posición de cada piloto: el ganador aparece aquí.'}
+      </p>
       {voided?.winnerId && (
         <p className="warn">⚠ {nameOf(voided.winnerId)} ya ganó con {characterName(characters[voided.winnerId])}: esta victoria no contará (los puntos de carrera sí).</p>
       )}

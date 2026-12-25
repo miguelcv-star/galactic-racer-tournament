@@ -45,7 +45,7 @@ export default function TournamentDetail() {
         <Standings rows={tournamentStandings(tournament, league.giras)} />
       </section>
 
-      <section className="panel">
+      {tournament.uniqueWinner !== false && <section className="panel">
         <h2>Personajes gastados</h2>
         <p className="muted">Ganar de nuevo con uno de estos no cuenta como victoria.</p>
         <ul className="spent">
@@ -57,7 +57,7 @@ export default function TournamentDetail() {
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
 
       <section className="panel">
         <h2>Giras</h2>
@@ -87,7 +87,7 @@ export default function TournamentDetail() {
             </div>
           </article>
         ))}
-        {canEdit && !editing && !finished && <button onClick={() => setEditing('new')}>Cargar gira {outcomes.length + 1}</button>}
+        {canEdit && !editing && !finished && <button onClick={() => setEditing('new')}>Registrar ganador y resultados · gira {outcomes.length + 1}</button>}
       </section>
 
       {canEdit && editing && (

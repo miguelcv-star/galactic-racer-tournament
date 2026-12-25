@@ -76,7 +76,7 @@ export function giraOutcomes(t: Tournament, giras: Gira[]): GiraOutcome[] {
       if (!winnerId) return { gira, winnerId, voided: false }
       const character = gira.characters[winnerId]
       const mine = used.get(winnerId) ?? new Set<string>()
-      const voided = !!character && mine.has(character)
+      const voided = t.uniqueWinner !== false && !!character && mine.has(character)
       if (character) used.set(winnerId, mine.add(character))
       return { gira, winnerId, voided }
     })

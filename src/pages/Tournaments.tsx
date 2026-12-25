@@ -15,6 +15,7 @@ export default function Tournaments() {
   const [giraCount, setGiraCount] = useState(3)
   const [entryMode, setEntryMode] = useState<EntryMode>('races')
   const [criterion, setCriterion] = useState<Criterion>('points')
+  const [uniqueWinner, setUniqueWinner] = useState(true)
   const [raceTable, setRaceTable] = useState(DEFAULT_RACE_POINTS.join(', '))
   const [racesPerGira, setRacesPerGira] = useState(4)
   const [giraTable, setGiraTable] = useState('')
@@ -33,7 +34,7 @@ export default function Tournaments() {
     const id = crypto.randomUUID()
     const ok = await run(() => store.save('tournaments', {
       id, seasonId: activeSeason.id, name: name.trim(), playerIds, giraCount, entryMode, criterion,
-      racePoints, giraPoints, giraBonus, tournamentBonus, createdAt: Date.now(),
+      uniqueWinner, racePoints, giraPoints, giraBonus, tournamentBonus, createdAt: Date.now(),
     } as { id: string }))
     if (ok) navigate(`/torneos/${id}`)
   }
@@ -76,6 +77,12 @@ export default function Tournaments() {
             ))}
             {league.players.length < 2 && <p className="muted">Agrega pilotos en <Link to="/ajustes">Ajustes</Link>.</p>}
           </fieldset>
+          <label>Modalidad de personajes
+            <select value={uniqueWinner ? 'unique' : 'free'} onChange={(e) => setUniqueWinner(e.target.value === 'unique')}>
+              <option value="unique">Personaje ganador no repite: quien gana con un personaje no vuelve a sumar victoria con él</option>
+              <option value="free">Libre: se puede ganar varias veces con el mismo</option>
+            </select>
+          </label>
           <div className="grid2">
             <label>Número de giras<input type="number" min="1" value={giraCount} onChange={(e) => setGiraCount(+e.target.value)} /></label>
             <label>Registro

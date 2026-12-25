@@ -23,6 +23,8 @@ export interface Tournament {
   giraCount: number
   entryMode: EntryMode
   criterion: Criterion
+  /** Ganar otra vez con el mismo personaje no cuenta. Si falta, se aplica. */
+  uniqueWinner?: boolean
   racePoints: number[]
   /** Solo para el modo "final". */
   giraPoints: number[]
