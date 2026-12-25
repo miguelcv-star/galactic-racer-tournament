@@ -1,118 +1,180 @@
-import { initializeApp } from 'firebase/app'
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
-import {
-  collection, deleteDoc, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc,
-} from 'firebase/firestore'
+/**
+ * Sin base de datos: lo publicado es `public/datos.json` en el repositorio.
+ * Quien tiene un token de GitHub edita un borrador local y lo publica con un commit.
+ */
 import type { League } from '../domain/types'
-import { firebaseConfig } from './firebaseConfig'
+
+export const REPO = 'miguelcv-star/galactic-racer-tournament'
+const FILE_URL = `https://api.github.com/repos/${REPO}/contents/public/datos.json`
+const TOKEN_KEY = 'liga-outer-rim:token'
+const DRAFT_KEY = 'liga-outer-rim:borrador'
 
 export type CollectionName = keyof League
-/** canEdit: la cuenta está en la lista de admins. */
-export interface Session { name: string | null; canEdit: boolean }
 
-export interface Store {
-  demo: boolean
-  watch(onData: (league: League) => void, onError: (e: Error) => void): () => void
-  watchSession(onSession: (s: Session) => void): () => void
-  save(name: CollectionName, item: { id: string }): Promise<void>
-  remove(name: CollectionName, id: string): Promise<void>
-  login(): Promise<void>
-  logout(): Promise<void>
-  email(): string | null
-  watchAdmins(onData: (emails: string[]) => void): () => void
-  addAdmin(email: string): Promise<void>
-  removeAdmin(email: string): Promise<void>
+export interface State {
+  league: League | null
+  /** Hay un token válido en este navegador. */
+  canEdit: boolean
+  /** Hay cambios sin publicar. */
+  dirty: boolean
+  publishing: boolean
+  error: string
 }
 
-const NAMES: CollectionName[] = ['players', 'characters', 'seasons', 'tournaments', 'giras']
-const emptyLeague = (): League => ({ players: [], characters: [], seasons: [], tournaments: [], giras: [] })
+interface Draft { league: League; sha: string }
 
-function localStore(): Store {
-  const KEY = 'liga-outer-rim'
-  const listeners = new Set<(l: League) => void>()
-  const read = (): League => {
+export const emptyLeague = (): League => ({ players: [], characters: [], seasons: [], tournaments: [], giras: [] })
+
+const toBase64 = (text: string) => btoa(Array.from(new TextEncoder().encode(text), (b) => String.fromCharCode(b)).join(''))
+const fromBase64 = (data: string) =>
+  new TextDecoder().decode(Uint8Array.from(atob(data.replace(/\s/g, '')), (c) => c.charCodeAt(0)))
+
+export function createStore(
+  request: typeof fetch,
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>,
+) {
+  let state: State = { league: null, canEdit: false, dirty: false, publishing: false, error: '' }
+  let sha = ''
+  const listeners = new Set<() => void>()
+  const set = (change: Partial<State>) => {
+    state = { ...state, ...change }
+    listeners.forEach((l) => l())
+  }
+
+  const github = async (token: string, init: RequestInit = {}) => {
+    const response = await request(FILE_URL, {
+      ...init,
+      cache: 'no-store',
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` },
+    })
+    if (response.ok) return response.json()
+    if (response.status === 401) throw new Error('El token no es válido o caducó.')
+    if (response.status === 403 || response.status === 404) throw new Error(`El token no tiene permiso sobre ${REPO}.`)
+    if (response.status === 409) {
+      throw new Error('Los datos publicados cambiaron desde otro dispositivo. Descarta tus cambios para cargarlos.')
+    }
+    throw new Error(`GitHub respondió ${response.status}.`)
+  }
+
+  const readDraft = (): Draft | null => {
     try {
-      return { ...emptyLeague(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+      return JSON.parse(storage.getItem(DRAFT_KEY) ?? 'null')
     } catch {
-      return emptyLeague()
+      return null
     }
   }
-  const write = (league: League) => {
-    localStorage.setItem(KEY, JSON.stringify(league))
-    listeners.forEach((l) => l(league))
+
+  const readPublic = async (): Promise<League> => {
+    const response = await request(`datos.json?t=${Date.now()}`, { cache: 'no-store' })
+    if (!response.ok) throw new Error(`No se pudieron leer los datos (${response.status}).`)
+    return { ...emptyLeague(), ...(await response.json()) }
   }
-  const update = (name: CollectionName, change: (items: { id: string }[]) => { id: string }[]) => {
-    const league = read()
-    write({ ...league, [name]: change(league[name]) })
+
+  const readRepo = async (token: string) => {
+    const file = await github(token)
+    return { sha: file.sha as string, league: { ...emptyLeague(), ...JSON.parse(fromBase64(file.content)) } as League }
   }
+
+  async function load() {
+    const token = storage.getItem(TOKEN_KEY)
+    try {
+      if (token) {
+        const repo = await readRepo(token)
+        const draft = readDraft()
+        sha = draft?.sha ?? repo.sha
+        set({ league: draft?.league ?? repo.league, canEdit: true, dirty: !!draft, error: '' })
+        return
+      }
+      set({ league: await readPublic(), canEdit: false, dirty: false, error: '' })
+    } catch (e) {
+      // Si el token falla, la página sigue sirviendo para consultar.
+      const error = (e as Error).message
+      try {
+        set({ league: await readPublic(), canEdit: false, dirty: false, error })
+      } catch {
+        set({ error })
+      }
+    }
+  }
+
+  function change(name: CollectionName, update: (items: { id: string }[]) => { id: string }[]) {
+    if (!state.canEdit || !state.league) throw new Error('Necesitas el token para editar.')
+    const league = { ...state.league, [name]: update(state.league[name]) } as League
+    storage.setItem(DRAFT_KEY, JSON.stringify({ league, sha } satisfies Draft))
+    set({ league, dirty: true })
+  }
+
   return {
-    demo: true,
-    watch(onData) {
-      listeners.add(onData)
-      onData(read())
-      return () => { listeners.delete(onData) }
+    getState: () => state,
+    subscribe(listener: () => void) {
+      listeners.add(listener)
+      return () => { listeners.delete(listener) }
     },
-    watchSession(onSession) {
-      onSession({ name: 'Demo', canEdit: true })
-      return () => {}
-    },
-    async save(name, item) {
-      update(name, (items) =>
+    load,
+    clearError: () => set({ error: '' }),
+
+    async save(name: CollectionName, item: { id: string }) {
+      change(name, (items) =>
         items.some((x) => x.id === item.id) ? items.map((x) => (x.id === item.id ? item : x)) : [...items, item])
     },
-    async remove(name, id) { update(name, (items) => items.filter((x) => x.id !== id)) },
-    async login() {},
-    async logout() {},
-    email: () => null,
-    watchAdmins(onData) { onData([]); return () => {} },
-    async addAdmin() {},
-    async removeAdmin() {},
-  }
-}
-
-function cloudStore(config: NonNullable<typeof firebaseConfig>): Store {
-  const app = initializeApp(config)
-  const auth = getAuth(app)
-  const db = getFirestore(app)
-  return {
-    demo: false,
-    watch(onData, onError) {
-      const league = emptyLeague() as unknown as Record<CollectionName, unknown[]>
-      const pending = new Set<CollectionName>(NAMES)
-      const stops = NAMES.map((name) =>
-        onSnapshot(collection(db, name), (snap) => {
-          league[name] = snap.docs.map((d) => ({ ...d.data(), id: d.id }))
-          pending.delete(name)
-          if (!pending.size) onData({ ...league } as unknown as League)
-        }, onError))
-      return () => stops.forEach((stop) => stop())
+    async remove(name: CollectionName, id: string) {
+      change(name, (items) => items.filter((x) => x.id !== id))
     },
-    watchSession(onSession) {
-      return onAuthStateChanged(auth, async (user) => {
-        if (!user?.email) return onSession({ name: null, canEdit: false })
-        const name = user.displayName ?? 'Piloto'
-        try {
-          const admin = await getDoc(doc(db, 'admins', user.email.toLowerCase()))
-          onSession({ name, canEdit: admin.exists() })
-        } catch {
-          onSession({ name, canEdit: false })
+
+    async publish() {
+      const token = storage.getItem(TOKEN_KEY)
+      const league = state.league
+      if (!token || !league || !state.dirty || state.publishing) return
+      set({ publishing: true, error: '' })
+      try {
+        const result = await github(token, {
+          method: 'PUT',
+          body: JSON.stringify({
+            message: 'Publicar resultados',
+            content: toBase64(`${JSON.stringify(league, null, 2)}\n`),
+            sha,
+          }),
+        })
+        sha = result.content.sha
+        // Si se editó algo mientras se publicaba, ese cambio sigue pendiente.
+        if (state.league === league) {
+          storage.removeItem(DRAFT_KEY)
+          set({ publishing: false, dirty: false })
+        } else {
+          storage.setItem(DRAFT_KEY, JSON.stringify({ league: state.league!, sha } satisfies Draft))
+          set({ publishing: false })
         }
+      } catch (e) {
+        set({ publishing: false, error: (e as Error).message })
+      }
+    },
+
+    async discard() {
+      storage.removeItem(DRAFT_KEY)
+      await load()
+    },
+
+    /** Comprueba el token antes de guardarlo. Leer no basta: hace falta permiso de escritura. */
+    async connect(token: string) {
+      const response = await request(`https://api.github.com/repos/${REPO}`, {
+        cache: 'no-store',
+        headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` },
       })
+      if (!response.ok || !(await response.json()).permissions?.push) {
+        throw new Error(`El token no es válido o no puede escribir en ${REPO}.`)
+      }
+      storage.setItem(TOKEN_KEY, token)
+      await load()
     },
-    async save(name, item) {
-      const { id, ...data } = item
-      await setDoc(doc(db, name, id), { ...data, updatedBy: auth.currentUser?.uid, updatedAt: serverTimestamp() })
+
+    async disconnect() {
+      storage.removeItem(TOKEN_KEY)
+      await load()
     },
-    async remove(name, id) { await deleteDoc(doc(db, name, id)) },
-    async login() { await signInWithPopup(auth, new GoogleAuthProvider()) },
-    async logout() { await signOut(auth) },
-    email: () => auth.currentUser?.email?.toLowerCase() ?? null,
-    watchAdmins(onData) {
-      return onSnapshot(collection(db, 'admins'), (snap) => onData(snap.docs.map((d) => d.id)), () => onData([]))
-    },
-    async addAdmin(email) { await setDoc(doc(db, 'admins', email), { addedAt: serverTimestamp() }) },
-    async removeAdmin(email) { await deleteDoc(doc(db, 'admins', email)) },
   }
 }
 
-export const store: Store = firebaseConfig ? cloudStore(firebaseConfig) : localStore()
+export const store = createStore(
+  (...args) => fetch(...args),
+  typeof localStorage === 'undefined' ? { getItem: () => null, setItem() {}, removeItem() {} } : localStorage,
+)

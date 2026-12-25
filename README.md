@@ -14,28 +14,23 @@ npm run build
 
 Cada `push` a `main` publica la página en GitHub Pages.
 
-## Conectar Firebase (una sola vez)
+## Datos y publicación
 
-Sin esto la página funciona en **modo demo** y cada navegador guarda sus propios datos.
+No hay base de datos. Los resultados viven en `public/datos.json`: cualquiera los ve, y solo puede
+cambiarlos quien tenga un token de GitHub con permiso sobre este repositorio.
 
-1. En <https://console.firebase.google.com> crea un proyecto (plan gratuito Spark, sin Analytics).
-2. **Authentication → Sign-in method:** activa **Google**.
-3. **Authentication → Settings → Authorized domains:** añade `miguelcv-star.github.io`.
-4. **Firestore Database:** crea la base de datos en modo producción.
-5. **Firestore → Rules:** pega el contenido de `firestore.rules` y publica.
-6. **Firestore → Data:** crea la colección `admins`; el ID del documento es tu correo de Google
-   en minúsculas (añade cualquier campo, por ejemplo `owner` = `true`).
-7. **Configuración del proyecto → Tus apps → Web:** registra la app y copia `firebaseConfig`
-   en `src/data/firebaseConfig.ts`. Haz commit y push.
+Para activar el modo editor (una vez por navegador):
 
-Después, entra con Google. Desde **Ajustes** puedes dar o quitar el permiso de admin.
+1. En GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. **Repository access:** *Only select repositories* → `galactic-racer-tournament`.
+3. **Permissions → Repository permissions → Contents:** *Read and write*.
+4. Copia el token y pégalo en la página, en **Ajustes → Modo editor**.
 
-## Permisos
+No compartas el token. Cuando caduque, crea otro.
 
-- **Cualquiera con el enlace:** ve clasificaciones y estadísticas, sin iniciar sesión.
-- **Admin:** crea temporadas, torneos y pilotos, carga resultados y gestiona los admins.
-
-En modo demo no hay permisos, porque cada navegador solo cambia sus propios datos.
+Los cambios quedan como borrador en tu navegador hasta que pulses **Publicar**; los demás los ven en
+uno o dos minutos. Cada publicación es un commit, así que el historial sirve de copia de seguridad.
+Antes de cambiar código en tu computador, ejecuta `git pull` para traer lo publicado.
 
 ## Reglas de la liga
 

@@ -89,3 +89,4 @@ tr.leader td { background: #f2b13414; }
 .tiles dt { color: var(--muted); font-size: .8rem; text-transform: uppercase; }
 .tiles dd { margin: 0; font: 800 1.6rem Orbitron, sans-serif; color: var(--cyan); }
 @media (max-width: 640px) { nav { order: 3; flex-basis: 100%; } .top .brand { flex: 1; } }
+.publish { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .75rem; }

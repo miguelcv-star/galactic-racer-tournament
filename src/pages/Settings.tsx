@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Emblem } from '../components/art'
 import { slug } from '../data/characters'
 import { useLeague } from '../data/context'
-import { store } from '../data/store'
+import { REPO, store } from '../data/store'
 import type { Vehicle } from '../domain/types'
 
 export default function Settings() {
@@ -10,10 +10,7 @@ export default function Settings() {
   const [player, setPlayer] = useState('')
   const [character, setCharacter] = useState('')
   const [vehicle, setVehicle] = useState<Vehicle>('speeder')
-  const [email, setEmail] = useState('')
-  const [admins, setAdmins] = useState<string[]>([])
-
-  useEffect(() => (session.canEdit ? store.watchAdmins(setAdmins) : undefined), [session.canEdit])
+  const [token, setToken] = useState('')
 
   const addPlayer = async (e: FormEvent) => {
     e.preventDefault()
@@ -25,9 +22,9 @@ export default function Settings() {
     if (!id || league.characters.some((c) => c.id === id)) return
     if (await run(() => store.save('characters', { id, name: character.trim(), vehicle } as { id: string }))) setCharacter('')
   }
-  const addAdmin = async (e: FormEvent) => {
+  const connect = async (e: FormEvent) => {
     e.preventDefault()
-    if (await run(() => store.addAdmin(email.trim().toLowerCase()))) setEmail('')
+    if (await run(() => store.connect(token.trim()))) setToken('')
   }
   const inUse = (id: string) => league.tournaments.some((t) => t.playerIds.includes(id))
 
@@ -52,26 +49,26 @@ export default function Settings() {
         )}
       </section>
 
-      {session.canEdit && !store.demo && (
-        <section className="panel">
-          <h2>Administradores</h2>
-          <p className="muted">Solo ellos pueden registrar y cambiar datos. Los demás ven todo sin iniciar sesión.</p>
-          <ul className="spent">
-            {admins.map((a) => (
-              <li key={a}>
-                {a}
-                {a === store.email()
-                  ? <span className="muted">(tú)</span>
-                  : <button className="ghost" onClick={() => confirm(`¿Quitar el permiso de admin a ${a}?`) && run(() => store.removeAdmin(a))}>Quitar</button>}
-              </li>
-            ))}
-          </ul>
-          <form className="row" onSubmit={addAdmin}>
-            <input type="email" aria-label="Correo de Google" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="correo@gmail.com" required />
-            <button>Dar permiso de admin</button>
-          </form>
-        </section>
-      )}
+      <section className="panel">
+        <h2>Modo editor</h2>
+        {session.canEdit ? (
+          <>
+            <p>Este navegador puede publicar resultados.</p>
+            <button className="ghost" onClick={() => confirm('¿Quitar el token de este navegador?') && run(() => store.disconnect())}>Quitar token</button>
+          </>
+        ) : (
+          <>
+            <p className="muted">
+              Solo para quien administra la liga. Crea un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">token de GitHub</a> limitado
+              a {REPO}, con el permiso Contents en «Read and write». Se guarda únicamente en este navegador.
+            </p>
+            <form className="row" onSubmit={connect}>
+              <input type="password" autoComplete="off" aria-label="Token de GitHub" value={token} onChange={(e) => setToken(e.target.value)} placeholder="github_pat_…" required />
+              <button>Activar</button>
+            </form>
+          </>
+        )}
+      </section>
 
       <section className="panel">
         <h2>Personajes</h2>
