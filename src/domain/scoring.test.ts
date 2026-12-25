@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import {
+  DEFAULT_RACE_POINTS, giraOutcomes, giraWinner, scaledPoints, seasonStandings,
+  spentCharacters, tournamentChampions, tournamentStandings,
+} from './scoring'
+import { headToHead, playerStats, pointsTimeline } from './stats'
+import type { Gira, League, Positions, Season, Tournament } from './types'
+
+const t = (over: Partial<Tournament> = {}): Tournament => ({
+  id: 't1', seasonId: 's1', name: 'Copa', playerIds: ['ana', 'beto'], giraCount: 3,
+  entryMode: 'races', criterion: 'points', racePoints: DEFAULT_RACE_POINTS,
+  giraPoints: scaledPoints(DEFAULT_RACE_POINTS, 4), giraBonus: 10, tournamentBonus: 25,
+  createdAt: 1, ...over,
+})
+const gira = (order: number, races: Positions[], characters: Record<string, string> = {}, over: Partial<Gira> = {}): Gira => ({
+  id: `g${order}`, tournamentId: 't1', order, vehicle: 'pod', characters, races, final: null, ...over,
+})
+const season = (id: string): Season => ({ id, name: id, start: '2026-01-01', end: '2026-04-01', status: 'active', championIds: [] })
+const league = (tournaments: Tournament[], giras: Gira[]): League => ({
+  players: [], characters: [], seasons: [season('s1'), season('s2')], tournaments, giras,
+})
+const sebulba = { ana: 'sebulba', beto: 'gasgano' }
+
+describe('gira', () => {
+  it('suma puntos por carrera y el abandono vale 0', () => {
+    const rows = tournamentStandings(t({ giraBonus: 0 }), [gira(1, [{ ana: 1, beto: 0 }, { ana: 3, beto: 2 }])])
+    expect(rows.map((r) => [r.playerId, r.points])).toEqual([['ana', 25], ['beto', 12]])
+  })
+  it('el empate lo decide la última carrera', () => {
+    expect(giraWinner(t(), gira(1, [{ ana: 1, beto: 2 }, { ana: 2, beto: 1 }]))).toBe('beto')
+  })
+  it('no tiene ganador si nadie terminó', () => {
+    expect(giraWinner(t(), gira(1, [{ ana: 0, beto: 0 }]))).toBeNull()
+  })
+  it('en modo final usa la tabla por gira', () => {
+    const rows = tournamentStandings(t({ entryMode: 'final' }), [gira(1, [], {}, { final: { ana: 2, beto: 1 } })])
+    expect(rows.map((r) => [r.playerId, r.points])).toEqual([['beto', 70], ['ana', 48]])
+  })
+})
+
+describe('regla de personaje', () => {
+  const giras = [
+    gira(1, [{ ana: 1, beto: 2 }], sebulba),
+    gira(2, [{ ana: 1, beto: 2 }], sebulba),
+  ]
+  it('anula la victoria repetida pero conserva los puntos de carrera', () => {
+    expect(giraOutcomes(t(), giras).map((o) => o.voided)).toEqual([false, true])
+    const ana = tournamentStandings(t(), giras)[0]
+    expect([ana.giraWins, ana.racePoints, ana.points]).toEqual([1, 30, 40])
+    expect(spentCharacters(t(), giras)).toEqual({ ana: ['sebulba'] })
+  })
+  it('es individual: otro jugador sí puede ganar con ese personaje', () => {
+    const more = [giras[0], gira(2, [{ ana: 2, beto: 1 }], { ana: 'gasgano', beto: 'sebulba' })]
+    expect(giraOutcomes(t(), more).map((o) => o.voided)).toEqual([false, false])
+  })
+  it('se libera en otro torneo', () => {
+    const t2 = t({ id: 't2' })
+    const again = gira(1, [{ ana: 1, beto: 2 }], sebulba, { id: 'x', tournamentId: 't2' })
+    expect(giraOutcomes(t2, [...giras, again])[0].voided).toBe(false)
+  })
+})
+
+describe('torneo', () => {
+  // ana gana 2 giras por poco; beto suma más puntos en la tercera.
+  const giras = [
+    gira(1, [{ ana: 1, beto: 2 }], { ana: 'a', beto: 'b' }),
+    gira(2, [{ ana: 1, beto: 2 }], { ana: 'c', beto: 'b' }),
+    gira(3, [{ ana: 12, beto: 1 }, { ana: 12, beto: 1 }], { ana: 'd', beto: 'b' }),
+  ]
+  it('criterio por puntos', () => {
+    expect(tournamentChampions(t(), giras)).toEqual(['beto'])
+  })
+  it('criterio por giras ganadas', () => {
+    expect(tournamentChampions(t({ criterion: 'wins' }), giras)).toEqual(['ana'])
+  })
+  it('sin campeón hasta completar las giras', () => {
+    expect(tournamentChampions(t(), giras.slice(0, 2))).toEqual([])
+  })
+  it('empate total comparte la posición', () => {
+    const rows = tournamentStandings(t(), [gira(1, [{ ana: 0, beto: 0 }])])
+    expect(rows.map((r) => r.rank)).toEqual([1, 1])
+  })
+})
+
+describe('temporada y estadísticas', () => {
+  const data = league([t({ giraCount: 1 })], [gira(1, [{ ana: 1, beto: 0 }], sebulba)])
+  it('suma carreras, bono de gira y bono de torneo', () => {
+    const ana = seasonStandings(data, data.seasons[0])[0]
+    expect([ana.playerId, ana.points, ana.tournamentWins]).toEqual(['ana', 50, 1])
+  })
+  it('la temporada nueva empieza en cero', () => {
+    expect(seasonStandings(data, data.seasons[1])).toEqual([])
+  })
+  it('calcula estadísticas, cara a cara y evolución', () => {
+    expect(playerStats(data, 'ana', 's1')).toMatchObject({ races: 1, wins: 1, giraWins: 1, tournamentWins: 1, averagePosition: 1 })
+    expect(playerStats(data, 'beto', null)).toMatchObject({ dnf: 1, averagePosition: null })
+    expect(headToHead(data, 'ana', 'beto', null)).toEqual({ aAhead: 1, bAhead: 0 })
+    expect(pointsTimeline(data, 's1')[0].totals).toEqual({ ana: 50, beto: 0 })
+  })
+})

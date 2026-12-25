@@ -1,0 +1,7 @@
+# Tus imágenes
+
+- `hero.jpg` (o .png/.webp) en esta carpeta reemplaza la ilustración de portada.
+- `characters/<id>.jpg` reemplaza el emblema de un personaje; el id es el nombre en minúsculas
+  con guiones: `sebulba.jpg`, `ben-quadinaros.png`, `goli-o2-r0.webp`.
+
+El repositorio es público: sube solo imágenes que puedas publicar.

@@ -1,0 +1,104 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Emblem } from '../components/art'
+import { Standings } from '../components/Standings'
+import { useLeague } from '../data/context'
+import { store } from '../data/store'
+import { giraOutcomes, giraResults, isFinished, spentCharacters, tournamentChampions, tournamentStandings } from '../domain/scoring'
+import type { Gira } from '../domain/types'
+import GiraForm from './GiraForm'
+
+export default function TournamentDetail() {
+  const { id } = useParams()
+  const { league, session, run, nameOf, characterName } = useLeague()
+  const navigate = useNavigate()
+  const [editing, setEditing] = useState<Gira | 'new' | null>(null)
+  const tournament = league.tournaments.find((t) => t.id === id)
+  if (!tournament) return <p className="panel">Ese torneo no existe. <Link to="/torneos">Volver</Link></p>
+
+  const season = league.seasons.find((s) => s.id === tournament.seasonId)
+  const canEdit = session.canEdit && season?.status === 'active'
+  const outcomes = giraOutcomes(tournament, league.giras)
+  const spent = spentCharacters(tournament, league.giras)
+  const finished = isFinished(tournament, league.giras)
+
+  const removeTournament = async () => {
+    if (!confirm(`¿Borrar "${tournament.name}" y todas sus giras? No se puede deshacer.`)) return
+    const ok = await run(async () => {
+      for (const { gira } of outcomes) await store.remove('giras', gira.id)
+      await store.remove('tournaments', tournament.id)
+    })
+    if (ok) navigate('/torneos')
+  }
+
+  return (
+    <>
+      <h1>{tournament.name}</h1>
+      <p className="muted">
+        {season?.name} · {outcomes.length}/{tournament.giraCount} giras · gana {tournament.criterion === 'wins' ? 'quien gane más giras' : 'quien sume más puntos'}
+        {' '}· bono gira {tournament.giraBonus} · bono torneo {tournament.tournamentBonus}
+      </p>
+      {finished && <p className="champion">🏆 Campeón: <strong>{tournamentChampions(tournament, league.giras).map(nameOf).join(' y ')}</strong></p>}
+
+      <section className="panel">
+        <h2>Clasificación</h2>
+        <Standings rows={tournamentStandings(tournament, league.giras)} />
+      </section>
+
+      <section className="panel">
+        <h2>Personajes gastados</h2>
+        <p className="muted">Ganar de nuevo con uno de estos no cuenta como victoria.</p>
+        <ul className="spent">
+          {tournament.playerIds.map((p) => (
+            <li key={p}>
+              <strong>{nameOf(p)}</strong>
+              {(spent[p] ?? []).map((c) => <span key={c} className="chip"><Emblem id={c} name={characterName(c)} size={24} />{characterName(c)}</span>)}
+              {!spent[p] && <span className="muted">ninguno</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="panel">
+        <h2>Giras</h2>
+        {outcomes.map(({ gira, winnerId, voided }) => (
+          <article key={gira.id} className="gira">
+            <header>
+              <strong>Gira {gira.order} · {gira.vehicle === 'pod' ? 'Podracing' : 'Speeder'}</strong>
+              <span>{winnerId ? `Ganó ${nameOf(winnerId)} con ${characterName(gira.characters[winnerId])}` : 'Sin ganador'}</span>
+              {voided && <span className="warn">⚠ Victoria no válida: personaje repetido</span>}
+              {canEdit && <button className="ghost" onClick={() => setEditing(gira)}>Editar</button>}
+              {canEdit && <button className="ghost" onClick={() => confirm(`¿Borrar la gira ${gira.order}?`) && run(() => store.remove('giras', gira.id))}>Borrar</button>}
+            </header>
+            <div className="scroll">
+              <table>
+                <thead>
+                  <tr><th>Piloto</th><th>Personaje</th>{giraResults(tournament, gira).map((_, i) => <th key={i}>{tournament.entryMode === 'final' ? 'Final' : `C${i + 1}`}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {tournament.playerIds.map((p) => (
+                    <tr key={p}>
+                      <td>{nameOf(p)}</td><td>{characterName(gira.characters[p])}</td>
+                      {giraResults(tournament, gira).map((r, i) => <td key={i}>{!(p in r) ? '—' : r[p] === 0 ? 'DNF' : `${r[p]}.º`}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        ))}
+        {canEdit && !editing && !finished && <button onClick={() => setEditing('new')}>Cargar gira {outcomes.length + 1}</button>}
+      </section>
+
+      {canEdit && editing && (
+        <GiraForm
+          key={editing === 'new' ? 'new' : editing.id}
+          tournament={tournament}
+          gira={editing === 'new' ? null : editing}
+          onDone={() => setEditing(null)}
+        />
+      )}
+      {canEdit && <button className="ghost danger" onClick={removeTournament}>Borrar torneo</button>}
+    </>
+  )
+}

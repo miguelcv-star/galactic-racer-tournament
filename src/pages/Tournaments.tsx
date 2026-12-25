@@ -1,0 +1,108 @@
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useLeague } from '../data/context'
+import { store } from '../data/store'
+import { DEFAULT_RACE_POINTS, girasOf, isFinished, scaledPoints, tournamentChampions } from '../domain/scoring'
+import type { Criterion, EntryMode } from '../domain/types'
+
+const parseTable = (text: string) => text.split(/[\s,;]+/).filter(Boolean).map(Number)
+
+export default function Tournaments() {
+  const { league, session, run, nameOf, activeSeason } = useLeague()
+  const navigate = useNavigate()
+  const [name, setName] = useState('')
+  const [playerIds, setPlayers] = useState<string[]>([])
+  const [giraCount, setGiraCount] = useState(3)
+  const [entryMode, setEntryMode] = useState<EntryMode>('races')
+  const [criterion, setCriterion] = useState<Criterion>('points')
+  const [raceTable, setRaceTable] = useState(DEFAULT_RACE_POINTS.join(', '))
+  const [racesPerGira, setRacesPerGira] = useState(4)
+  const [giraTable, setGiraTable] = useState('')
+  const [giraBonus, setGiraBonus] = useState(10)
+  const [tournamentBonus, setTournamentBonus] = useState(25)
+
+  const racePoints = parseTable(raceTable)
+  const suggestedGiraTable = scaledPoints(racePoints, racesPerGira).join(', ')
+  const giraPoints = parseTable(giraTable || suggestedGiraTable)
+  const valid = name.trim() && playerIds.length >= 2 && giraCount >= 1
+    && racePoints.length > 0 && [...racePoints, ...giraPoints].every(Number.isFinite)
+
+  const create = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!valid || !activeSeason) return
+    const id = crypto.randomUUID()
+    const ok = await run(() => store.save('tournaments', {
+      id, seasonId: activeSeason.id, name: name.trim(), playerIds, giraCount, entryMode, criterion,
+      racePoints, giraPoints, giraBonus, tournamentBonus, createdAt: Date.now(),
+    } as { id: string }))
+    if (ok) navigate(`/torneos/${id}`)
+  }
+
+  const list = [...league.tournaments].sort((a, b) => b.createdAt - a.createdAt)
+
+  return (
+    <>
+      <h1>Torneos</h1>
+      <section className="panel">
+        <ul className="cards">
+          {list.map((t) => (
+            <li key={t.id}>
+              <Link to={`/torneos/${t.id}`}>
+                <strong>{t.name}</strong>
+                <span>{league.seasons.find((s) => s.id === t.seasonId)?.name}</span>
+                <span>{isFinished(t, league.giras)
+                  ? `🏆 ${tournamentChampions(t, league.giras).map(nameOf).join(' y ')}`
+                  : `En curso: ${girasOf(t, league.giras).length}/${t.giraCount} giras`}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {!list.length && <p className="muted">Todavía no hay torneos.</p>}
+      </section>
+
+      {session.canEdit && !activeSeason && <p className="panel">Para crear un torneo primero <Link to="/temporadas">abre una temporada</Link>.</p>}
+      {session.canEdit && activeSeason && (
+        <form className="panel" onSubmit={create}>
+          <h2>Nuevo torneo</h2>
+          <label>Nombre<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Copa Boonta" required /></label>
+          <fieldset>
+            <legend>Pilotos (mínimo 2)</legend>
+            {league.players.map((p) => (
+              <label key={p.id} className="check">
+                <input type="checkbox" checked={playerIds.includes(p.id)}
+                  onChange={(e) => setPlayers(e.target.checked ? [...playerIds, p.id] : playerIds.filter((x) => x !== p.id))} />
+                {p.name}
+              </label>
+            ))}
+            {league.players.length < 2 && <p className="muted">Agrega pilotos en <Link to="/ajustes">Ajustes</Link>.</p>}
+          </fieldset>
+          <div className="grid2">
+            <label>Número de giras<input type="number" min="1" value={giraCount} onChange={(e) => setGiraCount(+e.target.value)} /></label>
+            <label>Registro
+              <select value={entryMode} onChange={(e) => setEntryMode(e.target.value as EntryMode)}>
+                <option value="races">Carrera por carrera</option>
+                <option value="final">Solo el final de la gira</option>
+              </select>
+            </label>
+            <label>Gana el torneo
+              <select value={criterion} onChange={(e) => setCriterion(e.target.value as Criterion)}>
+                <option value="points">Quien sume más puntos</option>
+                <option value="wins">Quien gane más giras</option>
+              </select>
+            </label>
+            <label>Bono por gira ganada<input type="number" min="0" value={giraBonus} onChange={(e) => setGiraBonus(+e.target.value)} /></label>
+            <label>Bono por torneo ganado<input type="number" min="0" value={tournamentBonus} onChange={(e) => setTournamentBonus(+e.target.value)} /></label>
+          </div>
+          <label>Puntos por posición en carrera (1.º, 2.º, …)<input value={raceTable} onChange={(e) => setRaceTable(e.target.value)} /></label>
+          {entryMode === 'final' && (
+            <>
+              <label>Carreras que tiene cada gira<input type="number" min="1" value={racesPerGira} onChange={(e) => setRacesPerGira(+e.target.value)} /></label>
+              <label>Puntos por posición final de la gira<input value={giraTable || suggestedGiraTable} onChange={(e) => setGiraTable(e.target.value)} /></label>
+            </>
+          )}
+          <button disabled={!valid}>Crear torneo</button>
+        </form>
+      )}
+    </>
+  )
+}
