@@ -256,6 +256,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 2
       }
+    },
+    {
+      "id": "1dd2c694-d44e-406c-9f99-123e4e0f288d",
+      "tournamentId": "aaebfc29-75cf-4a3d-90a3-b2a4fceec476",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "teemto-pagalies",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "mawhonic"
+      },
+      "order": 13,
+      "races": [],
+      "final": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
+      }
     }
   ]
 }
