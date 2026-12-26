@@ -383,6 +383,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 4
       }
+    },
+    {
+      "id": "d915215e-5f2a-4350-b167-a8aaec6cc261",
+      "tournamentId": "668eb63e-d4d5-45d2-8006-43cf77c94955",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "ben-quadinaros",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "gasgano"
+      },
+      "order": 5,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 6
+      }
     }
   ]
 }
