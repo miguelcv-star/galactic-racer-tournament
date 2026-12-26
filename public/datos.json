@@ -68,7 +68,7 @@
       "createdAt": 1798242890318
     },
     {
-      "id": "6242485a-04d5-4e88-adac-2cbb3175ede2",
+      "id": "668eb63e-d4d5-45d2-8006-43cf77c94955",
       "seasonId": "361fb3e3-9bc5-4484-959b-9ffcd96fa70f",
       "name": "Copa Sebulba fin de año 26",
       "playerIds": [
@@ -95,22 +95,22 @@
         0
       ],
       "giraPoints": [
+        90,
+        72,
         60,
         48,
-        40,
-        32,
-        28,
+        42,
+        36,
+        30,
         24,
-        20,
-        16,
+        18,
         12,
-        8,
-        4,
+        6,
         0
       ],
       "giraBonus": 10,
       "tournamentBonus": 25,
-      "createdAt": 1798318664643
+      "createdAt": 1798319035794
     }
   ],
   "giras": [
