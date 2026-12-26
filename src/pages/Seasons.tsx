@@ -32,6 +32,17 @@ export default function Seasons() {
 
   const reopen = (s: Season) => run(() => store.save('seasons', { ...s, status: 'active', championIds: [] } as Season))
 
+  const remove = (s: Season) => {
+    const tournaments = league.tournaments.filter((t) => t.seasonId === s.id)
+    const giras = league.giras.filter((g) => tournaments.some((t) => t.id === g.tournamentId))
+    if (!confirm(`¿Borrar "${s.name}"? También se borran sus torneos (${tournaments.length}) y giras (${giras.length}).`)) return
+    run(async () => {
+      for (const g of giras) await store.remove('giras', g.id)
+      for (const t of tournaments) await store.remove('tournaments', t.id)
+      await store.remove('seasons', s.id)
+    })
+  }
+
   const list = [...league.seasons].sort((a, b) => b.start.localeCompare(a.start))
 
   return (
@@ -56,6 +67,7 @@ export default function Seasons() {
           <Standings rows={seasonStandings(league, s)} showTournaments />
           {session.canEdit && s.status === 'active' && <button onClick={() => close(s)}>Cerrar temporada</button>}
           {session.canEdit && s.status === 'closed' && !activeSeason && <button className="ghost" onClick={() => reopen(s)}>Reabrir</button>}
+          {session.canEdit && <> <button className="ghost danger" onClick={() => remove(s)}>Borrar temporada</button></>}
         </section>
       ))}
     </>
