@@ -323,6 +323,21 @@
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
       }
+    },
+    {
+      "id": "5c65f9a9-0e2a-4a8a-a7a1-4551c4a59dcb",
+      "tournamentId": "668eb63e-d4d5-45d2-8006-43cf77c94955",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "gasgano",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "sebulba"
+      },
+      "order": 1,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 5,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 2
+      }
     }
   ]
 }
