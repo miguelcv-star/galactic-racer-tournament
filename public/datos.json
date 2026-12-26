@@ -241,6 +241,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1
       }
+    },
+    {
+      "id": "17a0a671-a473-4c8b-913e-b1e0be3697f7",
+      "tournamentId": "aaebfc29-75cf-4a3d-90a3-b2a4fceec476",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "clegg-holdfast",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "mawhonic"
+      },
+      "order": 12,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 2
+      }
     }
   ]
 }
