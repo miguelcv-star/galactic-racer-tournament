@@ -38,7 +38,8 @@ Antes de cambiar código en tu computador, ejecuta `git pull` para traer lo publ
 - La modalidad de personajes se elige al crear el torneo:
   - **Personaje ganador no repite:** si ganas una gira con un personaje con el que ya ganaste en ese
     torneo, la victoria y su bono no cuentan; los puntos de carrera sí. La victoria no pasa al segundo.
-  - **Cada personaje, una sola gira:** no puedes volver a elegir un personaje ya usado, ganaras o no.
+  - **Cada personaje, una sola gira:** no repites personaje, ganes o no, hasta haber usado
+    todos los de ese tipo de vehículo; entonces vuelven a estar disponibles.
   - **Mismo personaje en todo el torneo:** corres siempre con el de tu primera gira (uno para speeder
     y otro para pod).
   - **Sin compartir personaje en la gira:** dos pilotos no pueden usar el mismo en una gira.

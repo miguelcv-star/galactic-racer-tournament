@@ -43,7 +43,7 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
   })
   const missing = tournament.playerIds.filter((p) => races.some((r) => p in r) && !characters[p])
   if (missing.length) problems.push(`Falta el personaje de ${missing.map(nameOf).join(', ')}.`)
-  const blocked = tournament.playerIds.filter((p) => characters[p] && isBlocked(tournament, others, draft, p, characters[p]))
+  const blocked = tournament.playerIds.filter((p) => characters[p] && isBlocked(tournament, league.giras, draft, p, characters[p], league.characters))
   if (blocked.length) problems.push(`La modalidad no permite el personaje elegido por ${blocked.map(nameOf).join(', ')}.`)
   if (!races.some((r) => Object.keys(r).length)) problems.push('Registra al menos una posición.')
 
@@ -81,7 +81,7 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
                 <td>
                   <select aria-label={`Personaje de ${nameOf(p)}`} value={characters[p] ?? ''} onChange={(e) => setCharacters({ ...characters, [p]: e.target.value })}>
                     <option value="">Elegir…</option>
-                    {league.characters.filter((c) => c.vehicle === vehicle).map((c) => <option key={c.id} value={c.id} disabled={isBlocked(tournament, others, draft, p, c.id)}>
+                    {league.characters.filter((c) => c.vehicle === vehicle).map((c) => <option key={c.id} value={c.id} disabled={isBlocked(tournament, league.giras, draft, p, c.id, league.characters)}>
                       {c.name}{rule === 'winner' && spent[p]?.includes(c.id) ? ' (ya ganó con él)' : ''}
                     </option>)}
                   </select>

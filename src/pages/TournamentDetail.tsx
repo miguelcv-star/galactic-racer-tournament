@@ -4,7 +4,7 @@ import { Emblem } from '../components/art'
 import { Standings } from '../components/Standings'
 import { useLeague } from '../data/context'
 import { store } from '../data/store'
-import { characterRule, giraOutcomes, giraResults, isFinished, progress, spentCharacters, tournamentChampions, tournamentStandings } from '../domain/scoring'
+import { characterRule, giraOutcomes, girasOf, giraResults, isFinished, progress, spentCharacters, tournamentChampions, tournamentStandings, usedThisRound } from '../domain/scoring'
 import type { Gira } from '../domain/types'
 import GiraForm from './GiraForm'
 
@@ -22,13 +22,17 @@ export default function TournamentDetail() {
   const rule = characterRule(tournament)
   const spent = spentCharacters(tournament, league.giras)
   // Qué personajes se listan por piloto: los ganadores gastados, o todos los ya usados.
-  const listed = (p: string) => rule === 'once' || rule === 'fixed'
-    ? [...new Set(outcomes.map((o) => o.gira.characters[p]).filter(Boolean))]
-    : rule === 'winner' ? spent[p] ?? [] : []
+  const listed = (p: string) => {
+    if (rule === 'winner') return spent[p] ?? []
+    if (rule === 'fixed') return [...new Set(outcomes.map((o) => o.gira.characters[p]).filter(Boolean))]
+    if (rule !== 'once') return []
+    const giras = girasOf(tournament, league.giras)
+    return (['speeder', 'pod'] as const).flatMap((v) => [...usedThisRound(giras, league.characters, v, p)])
+  }
   const showsCharacters = rule === 'winner' || rule === 'once' || rule === 'fixed'
   const panel = {
     winner: { title: 'Personajes gastados', help: 'Ganar de nuevo con uno de estos no cuenta como victoria.' },
-    once: { title: 'Personajes usados', help: 'Cada piloto ya no puede volver a elegir estos.' },
+    once: { title: 'Personajes usados', help: 'No se pueden repetir hasta haber usado todos los de su tipo; entonces vuelven a estar disponibles.' },
     fixed: { title: 'Personaje de cada piloto', help: 'Con estos correrá el resto del torneo.' },
     free: { title: '', help: '' },
     exclusive: { title: '', help: 'En una misma gira no se puede compartir personaje.' },

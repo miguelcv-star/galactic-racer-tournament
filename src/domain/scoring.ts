@@ -1,4 +1,4 @@
-import type { CharacterRule, Gira, League, Positions, Season, Tournament } from './types'
+import type { Character, CharacterRule, Gira, League, Positions, Season, Tournament } from './types'
 
 export const DEFAULT_RACE_POINTS = [15, 12, 10, 8, 7, 6, 5, 4, 3, 2, 1, 0]
 export const MAX_POSITION = 12
@@ -66,11 +66,15 @@ export const characterRule = (t: Tournament): CharacterRule =>
  * La modalidad no permite a este piloto correr la gira `draft` con ese personaje.
  * 'winner' nunca bloquea: solo anula la victoria repetida.
  */
-export function isBlocked(t: Tournament, giras: Gira[], draft: Gira, playerId: string, characterId: string): boolean {
+export function isBlocked(
+  t: Tournament, giras: Gira[], draft: Gira, playerId: string, characterId: string, pool: Character[],
+): boolean {
   const others = girasOf(t, giras).filter((g) => g.id !== draft.id)
   switch (characterRule(t)) {
     case 'once':
-      return others.some((g) => g.characters[playerId] === characterId)
+      // Lo que ya estaba guardado en esta gira sigue valiendo al editarla.
+      if (giras.find((g) => g.id === draft.id)?.characters[playerId] === characterId) return false
+      return usedThisRound(others, pool, draft.vehicle, playerId).has(characterId)
     case 'fixed': {
       const own = fixedCharacter(t, others, draft.vehicle, playerId)
       return !!own && own !== characterId
@@ -80,6 +84,17 @@ export function isBlocked(t: Tournament, giras: Gira[], draft: Gira, playerId: s
     default:
       return false
   }
+}
+
+/**
+ * Personajes que el piloto ya usó en la ronda actual (modalidad 'once').
+ * Cuando los ha usado todos, la ronda se reinicia y vuelven a estar disponibles.
+ */
+export function usedThisRound(giras: Gira[], pool: Character[], vehicle: Gira['vehicle'], playerId: string): Set<string> {
+  const uses = pool.filter((c) => c.vehicle === vehicle)
+    .map((c) => ({ id: c.id, times: giras.filter((g) => g.characters[playerId] === c.id).length }))
+  const fewest = Math.min(...uses.map((u) => u.times))
+  return new Set(uses.filter((u) => u.times > fewest).map((u) => u.id))
 }
 
 /** El personaje con el que el piloto ya corrió ese tipo de vehículo en el torneo. */

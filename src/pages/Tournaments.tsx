@@ -8,7 +8,7 @@ import type { CharacterRule, Criterion, EntryMode, Vehicle } from '../domain/typ
 
 const CHARACTER_RULES: Record<CharacterRule, { label: string; help: string }> = {
   winner: { label: 'Personaje ganador no repite', help: 'Quien gana con un personaje no vuelve a sumar victoria con él en este torneo.' },
-  once: { label: 'Cada personaje, una sola gira', help: 'Un piloto no puede volver a elegir un personaje con el que ya corrió una gira, ganara o no.' },
+  once: { label: 'Cada personaje, una sola gira', help: 'Un piloto no repite personaje, gane o no, hasta haber usado todos los de ese tipo; entonces vuelven a estar disponibles.' },
   fixed: { label: 'Mismo personaje en todo el torneo', help: 'Cada piloto corre todas las giras con el personaje de su primera gira (uno para speeder y otro para pod).' },
   exclusive: { label: 'Sin compartir personaje en la gira', help: 'En una misma gira, dos pilotos no pueden usar el mismo personaje.' },
   free: { label: 'Libre', help: 'Sin restricciones: se puede repetir y ganar varias veces con el mismo personaje.' },

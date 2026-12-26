@@ -64,26 +64,37 @@ describe('regla de personaje', () => {
 })
 
 describe('modalidades que bloquean la elección', () => {
+  const pool = ['sebulba', 'gasgano'].map((id) => ({ id, name: id, vehicle: 'pod' as const }))
   const first = gira(1, [{ ana: 1, beto: 2 }], sebulba)
   const next = gira(2, [], { beto: 'sebulba' })
   it('una sola gira: no repite su personaje, pero sí el de otro', () => {
     const rule = t({ characterRule: 'once' })
-    expect(isBlocked(rule, [first], next, 'ana', 'sebulba')).toBe(true)
-    expect(isBlocked(rule, [first], next, 'ana', 'gasgano')).toBe(false)
+    expect(isBlocked(rule, [first], next, 'ana', 'sebulba', pool)).toBe(true)
+    expect(isBlocked(rule, [first], next, 'ana', 'gasgano', pool)).toBe(false)
+  })
+  it('una sola gira: tras usar todos, vuelven a estar disponibles', () => {
+    const rule = t({ characterRule: 'once' })
+    const played = [first, gira(2, [], { ana: 'gasgano' })]
+    const third = gira(3, [])
+    expect(isBlocked(rule, played, third, 'ana', 'sebulba', pool)).toBe(false)
+    expect(isBlocked(rule, played, third, 'ana', 'gasgano', pool)).toBe(false)
+    const more = [...played, gira(3, [], { ana: 'sebulba' })]
+    expect(isBlocked(rule, more, gira(4, []), 'ana', 'sebulba', pool)).toBe(true)
+    expect(isBlocked(rule, more, gira(4, []), 'ana', 'gasgano', pool)).toBe(false)
   })
   it('mismo personaje: solo el de su primera gira con ese vehículo', () => {
     const rule = t({ characterRule: 'fixed' })
-    expect(isBlocked(rule, [first], next, 'ana', 'sebulba')).toBe(false)
-    expect(isBlocked(rule, [first], next, 'ana', 'gasgano')).toBe(true)
-    expect(isBlocked(rule, [first], { ...next, vehicle: 'speeder' }, 'ana', 'gasgano')).toBe(false)
+    expect(isBlocked(rule, [first], next, 'ana', 'sebulba', pool)).toBe(false)
+    expect(isBlocked(rule, [first], next, 'ana', 'gasgano', pool)).toBe(true)
+    expect(isBlocked(rule, [first], { ...next, vehicle: 'speeder' }, 'ana', 'gasgano', pool)).toBe(false)
   })
   it('sin compartir: no el que ya eligió otro en la gira', () => {
     const rule = t({ characterRule: 'exclusive' })
-    expect(isBlocked(rule, [first], next, 'ana', 'sebulba')).toBe(true)
-    expect(isBlocked(rule, [first], next, 'ana', 'gasgano')).toBe(false)
+    expect(isBlocked(rule, [first], next, 'ana', 'sebulba', pool)).toBe(true)
+    expect(isBlocked(rule, [first], next, 'ana', 'gasgano', pool)).toBe(false)
   })
   it('editar una gira no choca consigo misma', () => {
-    expect(isBlocked(t({ characterRule: 'once' }), [first], first, 'ana', 'sebulba')).toBe(false)
+    expect(isBlocked(t({ characterRule: 'once' }), [first], first, 'ana', 'sebulba', pool)).toBe(false)
   })
 })
 
