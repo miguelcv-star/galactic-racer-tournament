@@ -1,6 +1,6 @@
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { PublishBar } from './components/PublishBar'
-import { LeagueProvider } from './data/context'
+import { LeagueProvider, useLeague } from './data/context'
 import Home from './pages/Home'
 import Seasons from './pages/Seasons'
 import Settings from './pages/Settings'
@@ -9,6 +9,7 @@ import TournamentDetail from './pages/TournamentDetail'
 import Tournaments from './pages/Tournaments'
 
 function Layout() {
+  const { session } = useLeague()
   return (
     <>
       <header className="top">
@@ -18,7 +19,8 @@ function Layout() {
           <NavLink to="/torneos">Torneos</NavLink>
           <NavLink to="/estadisticas">Estadísticas</NavLink>
           <NavLink to="/temporadas">Temporadas</NavLink>
-          <NavLink to="/ajustes">Ajustes</NavLink>
+          {/* Sin token no aparece; para activarlo se entra por la dirección #/ajustes. */}
+          {session.canEdit && <NavLink to="/ajustes">Ajustes</NavLink>}
         </nav>
       </header>
       <PublishBar />

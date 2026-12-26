@@ -30,27 +30,29 @@ export default function Settings() {
 
   return (
     <>
-      <h1>Ajustes</h1>
-      <section className="panel">
-        <h2>Pilotos</h2>
-        <ul className="spent">
-          {league.players.map((p) => (
-            <li key={p.id}>
-              <Emblem id={p.id} name={p.name} size={32} />{p.name}
-              {session.canEdit && !inUse(p.id) && <button className="ghost" onClick={() => run(() => store.remove('players', p.id))}>Quitar</button>}
-            </li>
-          ))}
-        </ul>
-        {session.canEdit && (
-          <form className="row" onSubmit={addPlayer}>
-            <input aria-label="Nombre del piloto" value={player} onChange={(e) => setPlayer(e.target.value)} placeholder="Nombre o apodo" required />
-            <button>Agregar piloto</button>
-          </form>
-        )}
-      </section>
+      <h1>{session.canEdit ? 'Ajustes' : 'Modo editor'}</h1>
+      {session.canEdit && (
+        <section className="panel">
+          <h2>Pilotos</h2>
+          <ul className="spent">
+            {league.players.map((p) => (
+              <li key={p.id}>
+                <Emblem id={p.id} name={p.name} size={32} />{p.name}
+                {session.canEdit && !inUse(p.id) && <button className="ghost" onClick={() => run(() => store.remove('players', p.id))}>Quitar</button>}
+              </li>
+            ))}
+          </ul>
+          {session.canEdit && (
+            <form className="row" onSubmit={addPlayer}>
+              <input aria-label="Nombre del piloto" value={player} onChange={(e) => setPlayer(e.target.value)} placeholder="Nombre o apodo" required />
+              <button>Agregar piloto</button>
+            </form>
+          )}
+        </section>
+      )}
 
       <section className="panel">
-        <h2>Modo editor</h2>
+        <h2>{session.canEdit ? 'Modo editor' : 'Activar'}</h2>
         {session.canEdit ? (
           <>
             <p>Este navegador puede publicar resultados.</p>
@@ -70,28 +72,30 @@ export default function Settings() {
         )}
       </section>
 
-      <section className="panel">
-        <h2>Personajes</h2>
-        {(['speeder', 'pod'] as const).map((v) => (
-          <div key={v}>
-            <h3>{v === 'pod' ? 'Podracers' : 'Speeders'}</h3>
-            <ul className="roster">
-              {league.characters.filter((c) => c.vehicle === v).map((c) => (
-                <li key={c.id}><Emblem id={c.id} name={c.name} size={56} /><strong>{c.name}</strong><span className="muted">{c.style}</span></li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        {session.canEdit && (
-          <form className="row" onSubmit={addCharacter}>
-            <input aria-label="Nuevo personaje" value={character} onChange={(e) => setCharacter(e.target.value)} placeholder="Nuevo personaje" required />
-            <select aria-label="Tipo" value={vehicle} onChange={(e) => setVehicle(e.target.value as Vehicle)}>
-              <option value="speeder">Speeder</option><option value="pod">Podracer</option>
-            </select>
-            <button>Agregar</button>
-          </form>
-        )}
-      </section>
+      {session.canEdit && (
+        <section className="panel">
+          <h2>Personajes</h2>
+          {(['speeder', 'pod'] as const).map((v) => (
+            <div key={v}>
+              <h3>{v === 'pod' ? 'Podracers' : 'Speeders'}</h3>
+              <ul className="roster">
+                {league.characters.filter((c) => c.vehicle === v).map((c) => (
+                  <li key={c.id}><Emblem id={c.id} name={c.name} size={56} /><strong>{c.name}</strong><span className="muted">{c.style}</span></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {session.canEdit && (
+            <form className="row" onSubmit={addCharacter}>
+              <input aria-label="Nuevo personaje" value={character} onChange={(e) => setCharacter(e.target.value)} placeholder="Nuevo personaje" required />
+              <select aria-label="Tipo" value={vehicle} onChange={(e) => setVehicle(e.target.value as Vehicle)}>
+                <option value="speeder">Speeder</option><option value="pod">Podracer</option>
+              </select>
+              <button>Agregar</button>
+            </form>
+          )}
+        </section>
+      )}
     </>
   )
 }

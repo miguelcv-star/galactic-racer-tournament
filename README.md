@@ -24,7 +24,8 @@ Para activar el modo editor (una vez por navegador):
 1. En GitHub: **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
 2. **Repository access:** *Only select repositories* → `galactic-racer-tournament`.
 3. **Permissions → Repository permissions → Contents:** *Read and write*.
-4. Copia el token y pégalo en la página, en **Ajustes → Modo editor**.
+4. Copia el token, abre la página añadiendo `#/ajustes` al final de la dirección y pégalo en **Modo editor**.
+   (El menú **Ajustes** solo aparece en los navegadores que ya tienen el token.)
 
 No compartas el token. Cuando caduque, crea otro.
 
