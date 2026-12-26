@@ -368,6 +368,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 4
       }
+    },
+    {
+      "id": "605c39a6-eda7-4288-b647-b692090e9ba2",
+      "tournamentId": "668eb63e-d4d5-45d2-8006-43cf77c94955",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "dud-bolt",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "dud-bolt"
+      },
+      "order": 4,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 4
+      }
     }
   ]
 }
