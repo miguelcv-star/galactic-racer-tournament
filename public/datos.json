@@ -196,6 +196,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 3,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1
       }
+    },
+    {
+      "id": "c757d8da-e3b1-4db8-9038-ff189c258bdd",
+      "tournamentId": "aaebfc29-75cf-4a3d-90a3-b2a4fceec476",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "dud-bolt",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "gasgano"
+      },
+      "order": 9,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 3
+      }
     }
   ]
 }
