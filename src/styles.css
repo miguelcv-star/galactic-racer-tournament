@@ -49,6 +49,7 @@ label.filter { max-width: 320px; }
 fieldset { border: 1px solid var(--line); margin: 0 0 .75rem; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 1rem; }
 .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0; }
+.row.actions { justify-content: space-between; gap: 1rem; margin: 1.25rem 0 0; }
 
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -71,6 +72,9 @@ tr.leader td { background: #fff0d7; }
 .gira { border-top: 1px solid var(--line); padding: .6rem 0; }
 .gira header { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
 
+.duel { display: grid; justify-items: center; gap: .4rem; max-width: 260px; }
+.duel select { width: 100%; }
+td small { display: block; color: var(--muted); }
 .bars li { display: grid; grid-template-columns: minmax(70px, 140px) 1fr 3rem; gap: .5rem; align-items: center; padding: 2px 0; }
 .bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar-fill { display: block; height: 12px; background: var(--rust); border-radius: 0 4px 4px 0; }

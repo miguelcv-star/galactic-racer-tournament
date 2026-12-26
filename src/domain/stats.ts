@@ -77,7 +77,8 @@ export function headToHead(league: League, a: string, b: string, seasonId: strin
 /** Puntos acumulados (carreras + bonos) después de cada gira. */
 export function pointsTimeline(league: League, seasonId: string | null) {
   const totals: Record<string, number> = {}
-  const steps: { label: string; totals: Record<string, number> }[] = []
+  /** positions: puestos de cada piloto en las carreras de esa gira (0 = abandono). */
+  const steps: { label: string; totals: Record<string, number>; positions: Record<string, number[]> }[] = []
   for (const t of tournamentsIn(league, seasonId)) {
     const outcomes = giraOutcomes(t, league.giras)
     const champions = tournamentChampions(t, league.giras)
@@ -87,7 +88,9 @@ export function pointsTimeline(league: League, seasonId: string | null) {
       }
       if (winnerId && !voided) totals[winnerId] += t.giraBonus
       if (i === outcomes.length - 1) champions.forEach((id) => (totals[id] += t.tournamentBonus))
-      steps.push({ label: `${t.name} · gira ${gira.order}`, totals: { ...totals } })
+      const positions = Object.fromEntries(t.playerIds.map((id) =>
+        [id, giraResults(t, gira).filter((r) => id in r).map((r) => r[id])]))
+      steps.push({ label: `${t.name} · gira ${gira.order}`, totals: { ...totals }, positions })
     })
   }
   return steps

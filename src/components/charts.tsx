@@ -19,7 +19,7 @@ export function Bars({ data, unit = '' }: { data: { label: string; value: number
   )
 }
 
-interface Series { id: string; name: string; color: string; values: number[] }
+interface Series { id: string; name: string; color: string; values: number[]; positions: number[][] }
 
 export function Lines({ labels, series }: { labels: string[]; series: Series[] }) {
   const [hover, setHover] = useState<number | null>(null)
@@ -73,12 +73,16 @@ export function Lines({ labels, series }: { labels: string[]; series: Series[] }
       </div>
       <details>
         <summary>Ver como tabla</summary>
+        <p className="muted">Posiciones en cada gira y, debajo, los puntos acumulados.</p>
         <div className="scroll">
           <table>
             <thead><tr><th>Gira</th>{series.map((s) => <th key={s.id}>{s.name}</th>)}</tr></thead>
             <tbody>
               {labels.map((label, i) => (
-                <tr key={label + i}><td>{label}</td>{series.map((s) => <td key={s.id}>{s.values[i]}</td>)}</tr>
+                <tr key={label + i}><td>{label}</td>{series.map((s) => <td key={s.id}>
+                  {s.positions[i].length ? s.positions[i].map((p) => (p ? `${p}.º` : 'DNF')).join(' · ') : '—'}
+                  <small>{s.values[i]} pts</small>
+                </td>)}</tr>
               ))}
             </tbody>
           </table>

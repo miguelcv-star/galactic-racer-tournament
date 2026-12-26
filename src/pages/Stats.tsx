@@ -5,23 +5,25 @@ import { useLeague } from '../data/context'
 import { headToHead, playerStats, pointsTimeline } from '../domain/stats'
 
 export default function Stats() {
-  const { league, activeSeason, nameOf, characterName } = useLeague()
+  const { league, activeSeason, characterName } = useLeague()
   const [season, setSeason] = useState<string>(activeSeason?.id ?? '')
   const [pilot, setPilot] = useState('')
   const [rival, setRival] = useState('')
+  const [first, setFirst] = useState('')
   const seasonId = season || null
   const all = league.players.map((p) => ({ ...p, stats: playerStats(league, p.id, seasonId) })).filter((p) => p.stats.races > 0)
   const selected = all.find((p) => p.id === pilot) ?? all[0]
-  const other = all.find((p) => p.id === rival && p.id !== selected?.id) ?? all.find((p) => p.id !== selected?.id)
+  const one = all.find((p) => p.id === first) ?? all[0]
+  const other = all.find((p) => p.id === rival && p.id !== one?.id) ?? all.find((p) => p.id !== one?.id)
   const timeline = pointsTimeline(league, seasonId)
   const final = timeline.at(-1)?.totals ?? {}
   // El color sigue al piloto (su orden en la liga), no a su puesto.
   const series = league.players
-    .map((p, i) => ({ id: p.id, name: p.name, color: seriesColor(i), values: timeline.map((s) => s.totals[p.id] ?? 0) }))
+    .map((p, i) => ({ id: p.id, name: p.name, color: seriesColor(i), values: timeline.map((s) => s.totals[p.id] ?? 0), positions: timeline.map((s) => s.positions[p.id] ?? []) }))
     .filter((s) => s.id in final)
     .sort((a, b) => final[b.id] - final[a.id])
     .slice(0, 8)
-  const duel = selected && other ? headToHead(league, selected.id, other.id, seasonId) : null
+  const duel = one && other ? headToHead(league, one.id, other.id, seasonId) : null
 
   return (
     <>
@@ -64,14 +66,17 @@ export default function Stats() {
           {duel && other && (
             <section className="panel">
               <h2>Cara a cara</h2>
-              <div className="row">
-                <span>{selected.name} contra</span>
-                <select aria-label="Rival" value={other.id} onChange={(e) => setRival(e.target.value)}>
-                  {all.filter((p) => p.id !== selected.id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              <div className="duel">
+                <select aria-label="Primer piloto" value={one.id} onChange={(e) => setFirst(e.target.value)}>
+                  {all.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+                <strong>VS</strong>
+                <select aria-label="Segundo piloto" value={other.id} onChange={(e) => setRival(e.target.value)}>
+                  {all.filter((p) => p.id !== one.id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </div>
               <p className="muted">Veces que cada uno quedó delante del otro.</p>
-              <Bars data={[{ label: nameOf(selected.id), value: duel.aAhead }, { label: other.name, value: duel.bAhead }]} />
+              <Bars data={[{ label: one.name, value: duel.aAhead }, { label: other.name, value: duel.bAhead }]} />
             </section>
           )}
         </>

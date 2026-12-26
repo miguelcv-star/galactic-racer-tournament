@@ -65,9 +65,13 @@ export default function Seasons() {
           <p className="muted">{s.start} → {s.end}</p>
           {s.status === 'closed' && <p className="champion">🏆 {s.championIds.length ? s.championIds.map(nameOf).join(' y ') : 'Sin campeón'}</p>}
           <Standings rows={seasonStandings(league, s)} showTournaments />
-          {session.canEdit && s.status === 'active' && <button onClick={() => close(s)}>Cerrar temporada</button>}
-          {session.canEdit && s.status === 'closed' && !activeSeason && <button className="ghost" onClick={() => reopen(s)}>Reabrir</button>}
-          {session.canEdit && <> <button className="ghost danger" onClick={() => remove(s)}>Borrar temporada</button></>}
+          {session.canEdit && (
+            <div className="row actions">
+              {s.status === 'active' && <button onClick={() => close(s)}>Cerrar temporada</button>}
+              {s.status === 'closed' && !activeSeason && <button className="ghost" onClick={() => reopen(s)}>Reabrir</button>}
+              <button className="ghost danger" onClick={() => remove(s)}>Borrar temporada</button>
+            </div>
+          )}
         </section>
       ))}
     </>
