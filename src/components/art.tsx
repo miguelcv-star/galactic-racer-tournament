@@ -3,6 +3,7 @@ const heroFiles = import.meta.glob<string>('../media/hero.{jpg,png,webp}', { eag
 const characterFiles = import.meta.glob<string>('../media/characters/*.{jpg,png,webp}', { eager: true, query: '?url', import: 'default' })
 
 const galleryFiles = import.meta.glob<string>('../media/gallery/*.{jpg,png,webp}', { eager: true, query: '?url', import: 'default' })
+const planetFiles = import.meta.glob<string>('../media/planets/*.{jpg,png,webp,gif}', { eager: true, query: '?url', import: 'default' })
 const podracingFiles = import.meta.glob<string>('../media/podracing.{jpg,png,webp}', { eager: true, query: '?url', import: 'default' })
 
 export function PodracingBanner() {
@@ -99,12 +100,19 @@ const PLANETS = [
   { name: 'Tatooine', a: '#ffd98a', b: '#b4561f' },
 ]
 
+const planetImage = (name: string) => {
+  const id = name.toLowerCase().replace(/\s+/g, '-')
+  return Object.entries(planetFiles).find(([path]) => path.split('/').pop()?.replace(/\.\w+$/, '') === id)?.[1]
+}
+
 export function Planets() {
   return (
     <ul className="planets" aria-label="Planetas del circuito">
       {PLANETS.map((p) => (
         <li key={p.name}>
-          <span style={{ background: `radial-gradient(circle at 32% 30%, ${p.a}, ${p.b} 68%, #05070f)` }} />
+          {planetImage(p.name)
+            ? <a href={planetImage(p.name)} target="_blank" rel="noreferrer"><img src={planetImage(p.name)} alt={`Planeta ${p.name}`} /></a>
+            : <span style={{ background: `radial-gradient(circle at 32% 30%, ${p.a}, ${p.b} 68%, #05070f)` }} />}
           {p.name}
         </li>
       ))}

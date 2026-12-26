@@ -37,7 +37,9 @@ nav a.active { color: var(--ink); border-color: var(--cyan); }
 .hero-text p { margin: .25rem 0; }
 .planets { display: flex; gap: 1.2rem; overflow-x: auto; list-style: none; padding: .8rem 0; justify-content: safe center; }
 .planets li { display: grid; justify-items: center; gap: .3rem; font-size: .8rem; color: var(--muted); white-space: nowrap; }
-.planets span { width: 44px; height: 44px; border-radius: 50%; }
+.planets span, .planets img { display: block; width: 88px; height: 88px; border-radius: 50%; }
+.planets img { object-fit: cover; border: 1px solid var(--line); }
+.planets a:hover img { border-color: var(--cyan); }
 .champion { border: 1px solid var(--amber); padding: .7rem 1rem; background: #2b2210aa; }
 
 button, .button { font: 700 .95rem Rajdhani, sans-serif; text-transform: uppercase; background: var(--amber); color: #10131c; border: 0; padding: .55rem 1rem; cursor: pointer; text-decoration: none; display: inline-block; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
