@@ -68,15 +68,15 @@
       "createdAt": 1798242890318
     },
     {
-      "id": "ee67b32d-2eeb-4507-8de2-304c0a580012",
+      "id": "6242485a-04d5-4e88-adac-2cbb3175ede2",
       "seasonId": "361fb3e3-9bc5-4484-959b-9ffcd96fa70f",
-      "name": "Copa pre Fin de año 26",
+      "name": "Copa Sebulba fin de año 26",
       "playerIds": [
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea",
         "5a81d6dc-e408-487c-a4dc-ba858e58749a"
       ],
       "entryMode": "final",
-      "giraCount": 8,
+      "giraCount": 10,
       "criterion": "wins",
       "vehicle": "pod",
       "characterRule": "once",
@@ -110,7 +110,7 @@
       ],
       "giraBonus": 10,
       "tournamentBonus": 25,
-      "createdAt": 1798316069454
+      "createdAt": 1798318664643
     }
   ],
   "giras": [
