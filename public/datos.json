@@ -12,14 +12,6 @@
   "characters": [],
   "seasons": [
     {
-      "id": "27d938e8-f8a8-4a9b-8fbd-bb1585933bca",
-      "name": "Torneo de fin de año",
-      "start": "2026-12-25",
-      "end": "2027-03-27",
-      "status": "closed",
-      "championIds": []
-    },
-    {
       "id": "361fb3e3-9bc5-4484-959b-9ffcd96fa70f",
       "name": "FIN DE AÑO 2026",
       "start": "2026-12-25",
@@ -74,51 +66,6 @@
       "giraBonus": 10,
       "tournamentBonus": 25,
       "createdAt": 1798242890318
-    },
-    {
-      "id": "4f36c636-8ada-4e76-b7a8-3704c3dc7a53",
-      "seasonId": "361fb3e3-9bc5-4484-959b-9ffcd96fa70f",
-      "name": "Copa pre fin de año 26",
-      "playerIds": [
-        "5a81d6dc-e408-487c-a4dc-ba858e58749a",
-        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea"
-      ],
-      "entryMode": "final",
-      "giraCount": 10,
-      "criterion": "wins",
-      "vehicle": "pod",
-      "characterRule": "once",
-      "racePoints": [
-        15,
-        12,
-        10,
-        8,
-        7,
-        6,
-        5,
-        4,
-        3,
-        2,
-        1,
-        0
-      ],
-      "giraPoints": [
-        90,
-        72,
-        60,
-        48,
-        42,
-        36,
-        30,
-        24,
-        18,
-        12,
-        6,
-        0
-      ],
-      "giraBonus": 10,
-      "tournamentBonus": 25,
-      "createdAt": 1798313028702
     }
   ],
   "giras": [
