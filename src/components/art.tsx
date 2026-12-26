@@ -15,7 +15,7 @@ export function Gallery() {
   const images = Object.entries(galleryFiles).sort(([a], [b]) => a.localeCompare(b))
   if (!images.length) return null
   return (
-    <section className="panel">
+    <section className="band">
       <h2>Galería</h2>
       <div className="gallery">
         {images.map(([path, url]) => (
@@ -107,6 +107,8 @@ const planetImage = (name: string) => {
 
 export function Planets() {
   return (
+    <section className="band">
+    <h2>Planetas</h2>
     <ul className="planets" aria-label="Planetas del circuito">
       {PLANETS.map((p) => (
         <li key={p.name}>
@@ -117,5 +119,6 @@ export function Planets() {
         </li>
       ))}
     </ul>
+    </section>
   )
 }
