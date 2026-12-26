@@ -4,7 +4,7 @@ import { Emblem } from '../components/art'
 import { Standings } from '../components/Standings'
 import { useLeague } from '../data/context'
 import { store } from '../data/store'
-import { giraOutcomes, giraResults, isFinished, progress, spentCharacters, tournamentChampions, tournamentStandings } from '../domain/scoring'
+import { characterRule, giraOutcomes, giraResults, isFinished, progress, spentCharacters, tournamentChampions, tournamentStandings } from '../domain/scoring'
 import type { Gira } from '../domain/types'
 import GiraForm from './GiraForm'
 
@@ -19,7 +19,20 @@ export default function TournamentDetail() {
   const season = league.seasons.find((s) => s.id === tournament.seasonId)
   const canEdit = session.canEdit && season?.status === 'active'
   const outcomes = giraOutcomes(tournament, league.giras)
+  const rule = characterRule(tournament)
   const spent = spentCharacters(tournament, league.giras)
+  // Qué personajes se listan por piloto: los ganadores gastados, o todos los ya usados.
+  const listed = (p: string) => rule === 'once' || rule === 'fixed'
+    ? [...new Set(outcomes.map((o) => o.gira.characters[p]).filter(Boolean))]
+    : rule === 'winner' ? spent[p] ?? [] : []
+  const showsCharacters = rule === 'winner' || rule === 'once' || rule === 'fixed'
+  const panel = {
+    winner: { title: 'Personajes gastados', help: 'Ganar de nuevo con uno de estos no cuenta como victoria.' },
+    once: { title: 'Personajes usados', help: 'Cada piloto ya no puede volver a elegir estos.' },
+    fixed: { title: 'Personaje de cada piloto', help: 'Con estos correrá el resto del torneo.' },
+    free: { title: '', help: '' },
+    exclusive: { title: '', help: 'En una misma gira no se puede compartir personaje.' },
+  }[rule]
   const finished = isFinished(tournament, league.giras)
 
   const removeTournament = async () => {
@@ -45,16 +58,16 @@ export default function TournamentDetail() {
         <Standings rows={tournamentStandings(tournament, league.giras)} />
       </section>
 
-      {(tournament.uniqueWinner !== false || tournament.targetWins) && <section className="panel">
-        <h2>{tournament.targetWins ? 'Avance y personajes gastados' : 'Personajes gastados'}</h2>
-        <p className="muted">Ganar de nuevo con uno de estos no cuenta como victoria.</p>
+      {(showsCharacters || tournament.targetWins) && <section className="panel">
+        <h2>{tournament.targetWins ? `Avance${showsCharacters ? ` y ${panel.title.toLowerCase()}` : ''}` : panel.title}</h2>
+        {panel.help && <p className="muted">{panel.help}</p>}
         <ul className="spent">
           {tournament.playerIds.map((p) => (
             <li key={p}>
               <strong>{nameOf(p)}</strong>
               {tournament.targetWins && <span className="warn">{outcomes.filter((o) => o.winnerId === p && !o.voided).length} de {tournament.targetWins} victorias</span>}
-              {(spent[p] ?? []).map((c) => <span key={c} className="chip"><Emblem id={c} name={characterName(c)} size={24} />{characterName(c)}</span>)}
-              {!spent[p] && <span className="muted">ninguno</span>}
+              {listed(p).map((c) => <span key={c} className="chip"><Emblem id={c} name={characterName(c)} size={24} />{characterName(c)}</span>)}
+              {showsCharacters && !listed(p).length && <span className="muted">ninguno</span>}
             </li>
           ))}
         </ul>

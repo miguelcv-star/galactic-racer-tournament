@@ -15,6 +15,14 @@ export interface Season {
 export type EntryMode = 'races' | 'final'
 export type Criterion = 'points' | 'wins'
 
+/**
+ * winner: ganar otra vez con el mismo personaje no cuenta.
+ * once: cada piloto usa cada personaje en una sola gira.
+ * fixed: cada piloto corre siempre con el mismo (uno por tipo de vehículo).
+ * exclusive: en una gira no puede haber dos pilotos con el mismo.
+ */
+export type CharacterRule = 'winner' | 'free' | 'once' | 'fixed' | 'exclusive'
+
 export interface Tournament {
   id: string
   seasonId: string
@@ -27,7 +35,8 @@ export interface Tournament {
   vehicle?: Vehicle
   entryMode: EntryMode
   criterion: Criterion
-  /** Ganar otra vez con el mismo personaje no cuenta. Si falta, se aplica. */
+  characterRule?: CharacterRule
+  /** Torneos anteriores a characterRule: false equivale a 'free'. */
   uniqueWinner?: boolean
   racePoints: number[]
   /** Solo para el modo "final". */

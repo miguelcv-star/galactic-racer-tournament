@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DEFAULT_RACE_POINTS, giraOutcomes, giraWinner, scaledPoints, seasonStandings,
+  DEFAULT_RACE_POINTS, giraOutcomes, giraWinner, isBlocked, scaledPoints, seasonStandings,
   spentCharacters, tournamentChampions, tournamentStandings,
 } from './scoring'
 import { headToHead, playerStats, pointsTimeline } from './stats'
@@ -60,6 +60,30 @@ describe('regla de personaje', () => {
     const t2 = t({ id: 't2' })
     const again = gira(1, [{ ana: 1, beto: 2 }], sebulba, { id: 'x', tournamentId: 't2' })
     expect(giraOutcomes(t2, [...giras, again])[0].voided).toBe(false)
+  })
+})
+
+describe('modalidades que bloquean la elección', () => {
+  const first = gira(1, [{ ana: 1, beto: 2 }], sebulba)
+  const next = gira(2, [], { beto: 'sebulba' })
+  it('una sola gira: no repite su personaje, pero sí el de otro', () => {
+    const rule = t({ characterRule: 'once' })
+    expect(isBlocked(rule, [first], next, 'ana', 'sebulba')).toBe(true)
+    expect(isBlocked(rule, [first], next, 'ana', 'gasgano')).toBe(false)
+  })
+  it('mismo personaje: solo el de su primera gira con ese vehículo', () => {
+    const rule = t({ characterRule: 'fixed' })
+    expect(isBlocked(rule, [first], next, 'ana', 'sebulba')).toBe(false)
+    expect(isBlocked(rule, [first], next, 'ana', 'gasgano')).toBe(true)
+    expect(isBlocked(rule, [first], { ...next, vehicle: 'speeder' }, 'ana', 'gasgano')).toBe(false)
+  })
+  it('sin compartir: no el que ya eligió otro en la gira', () => {
+    const rule = t({ characterRule: 'exclusive' })
+    expect(isBlocked(rule, [first], next, 'ana', 'sebulba')).toBe(true)
+    expect(isBlocked(rule, [first], next, 'ana', 'gasgano')).toBe(false)
+  })
+  it('editar una gira no choca consigo misma', () => {
+    expect(isBlocked(t({ characterRule: 'once' }), [first], first, 'ana', 'sebulba')).toBe(false)
   })
 })
 

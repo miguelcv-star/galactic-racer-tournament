@@ -1,4 +1,4 @@
-import type { Gira, League, Positions, Season, Tournament } from './types'
+import type { CharacterRule, Gira, League, Positions, Season, Tournament } from './types'
 
 export const DEFAULT_RACE_POINTS = [15, 12, 10, 8, 7, 6, 5, 4, 3, 2, 1, 0]
 export const MAX_POSITION = 12
@@ -59,6 +59,33 @@ export function giraWinner(t: Tournament, g: Gira): string | null {
   return sorted[0]
 }
 
+export const characterRule = (t: Tournament): CharacterRule =>
+  t.characterRule ?? (t.uniqueWinner === false ? 'free' : 'winner')
+
+/**
+ * La modalidad no permite a este piloto correr la gira `draft` con ese personaje.
+ * 'winner' nunca bloquea: solo anula la victoria repetida.
+ */
+export function isBlocked(t: Tournament, giras: Gira[], draft: Gira, playerId: string, characterId: string): boolean {
+  const others = girasOf(t, giras).filter((g) => g.id !== draft.id)
+  switch (characterRule(t)) {
+    case 'once':
+      return others.some((g) => g.characters[playerId] === characterId)
+    case 'fixed': {
+      const own = fixedCharacter(t, others, draft.vehicle, playerId)
+      return !!own && own !== characterId
+    }
+    case 'exclusive':
+      return t.playerIds.some((p) => p !== playerId && draft.characters[p] === characterId)
+    default:
+      return false
+  }
+}
+
+/** El personaje con el que el piloto ya corrió ese tipo de vehículo en el torneo. */
+export const fixedCharacter = (t: Tournament, giras: Gira[], vehicle: Gira['vehicle'], playerId: string): string | undefined =>
+  girasOf(t, giras).find((g) => g.vehicle === vehicle && g.characters[playerId])?.characters[playerId]
+
 export interface GiraOutcome {
   gira: Gira
   winnerId: string | null
@@ -76,7 +103,7 @@ export function giraOutcomes(t: Tournament, giras: Gira[]): GiraOutcome[] {
       if (!winnerId) return { gira, winnerId, voided: false }
       const character = gira.characters[winnerId]
       const mine = used.get(winnerId) ?? new Set<string>()
-      const voided = t.uniqueWinner !== false && !!character && mine.has(character)
+      const voided = characterRule(t) === 'winner' && !!character && mine.has(character)
       if (character) used.set(winnerId, mine.add(character))
       return { gira, winnerId, voided }
     })

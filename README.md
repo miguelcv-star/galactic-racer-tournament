@@ -35,8 +35,14 @@ Antes de cambiar código en tu computador, ejecuta `git pull` para traer lo publ
 ## Reglas de la liga
 
 - Los puntos, bonos, número de giras y criterio de ganador se configuran en cada torneo.
-- Si ganas una gira con un personaje con el que ya ganaste en ese torneo, la victoria y su bono
-  no cuentan; los puntos de carrera sí. La victoria no pasa al segundo.
+- La modalidad de personajes se elige al crear el torneo:
+  - **Personaje ganador no repite:** si ganas una gira con un personaje con el que ya ganaste en ese
+    torneo, la victoria y su bono no cuentan; los puntos de carrera sí. La victoria no pasa al segundo.
+  - **Cada personaje, una sola gira:** no puedes volver a elegir un personaje ya usado, ganaras o no.
+  - **Mismo personaje en todo el torneo:** corres siempre con el de tu primera gira (uno para speeder
+    y otro para pod).
+  - **Sin compartir personaje en la gira:** dos pilotos no pueden usar el mismo en una gira.
+  - **Libre:** sin restricciones.
 - El ganador de una gira es el mejor entre los pilotos de la liga, aunque no haya llegado 1.º.
 - La temporada suma puntos de carrera, bonos por giras y bonos por torneos ganados. Al cerrarla
   queda el campeón en el historial y la siguiente empieza en cero.

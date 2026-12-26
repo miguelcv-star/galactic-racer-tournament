@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useLeague } from '../data/context'
 import { store } from '../data/store'
-import { giraOutcomes, girasOf, giraWinner, MAX_POSITION, spentCharacters } from '../domain/scoring'
+import { characterRule, fixedCharacter, giraOutcomes, girasOf, giraWinner, isBlocked, MAX_POSITION, spentCharacters } from '../domain/scoring'
 import type { Gira, Positions, Tournament, Vehicle } from '../domain/types'
 
 export default function GiraForm({ tournament, gira, onDone }: { tournament: Tournament; gira: Gira | null; onDone: () => void }) {
@@ -10,7 +10,14 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
   const others = girasOf(tournament, league.giras).filter((g) => g.id !== gira?.id)
   const [id] = useState(() => gira?.id ?? crypto.randomUUID())
   const [vehicle, setVehicle] = useState<Vehicle>(gira?.vehicle ?? tournament.vehicle ?? 'speeder')
-  const [characters, setCharacters] = useState<Record<string, string>>(gira?.characters ?? {})
+  const rule = characterRule(tournament)
+  // En modalidad 'fixed' cada piloto ya trae puesto su personaje.
+  const preset = (v: Vehicle): Record<string, string> => rule !== 'fixed' ? {} : Object.fromEntries(
+    tournament.playerIds.flatMap((p) => {
+      const own = fixedCharacter(tournament, others, v, p)
+      return own ? [[p, own]] : []
+    }))
+  const [characters, setCharacters] = useState<Record<string, string>>(() => gira?.characters ?? preset(vehicle))
   const [races, setRaces] = useState<Positions[]>(() => (isFinal ? [gira?.final ?? {}] : gira?.races.length ? gira.races : [{}]))
 
   const setPosition = (race: number, player: string, value: string) =>
@@ -36,6 +43,8 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
   })
   const missing = tournament.playerIds.filter((p) => races.some((r) => p in r) && !characters[p])
   if (missing.length) problems.push(`Falta el personaje de ${missing.map(nameOf).join(', ')}.`)
+  const blocked = tournament.playerIds.filter((p) => characters[p] && isBlocked(tournament, others, draft, p, characters[p]))
+  if (blocked.length) problems.push(`La modalidad no permite el personaje elegido por ${blocked.map(nameOf).join(', ')}.`)
   if (!races.some((r) => Object.keys(r).length)) problems.push('Registra al menos una posición.')
 
   const spent = spentCharacters(tournament, others)
@@ -52,7 +61,7 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
     <form className="panel" onSubmit={save}>
       <h2>{gira ? `Editar gira ${gira.order}` : `Nueva gira ${draft.order}`}</h2>
       <label>Tipo de gira
-        <select value={vehicle} disabled={!!tournament.vehicle} onChange={(e) => { setVehicle(e.target.value as Vehicle); setCharacters({}) }}>
+        <select value={vehicle} disabled={!!tournament.vehicle} onChange={(e) => { const v = e.target.value as Vehicle; setVehicle(v); setCharacters(preset(v)) }}>
           <option value="speeder">Multiplayer Tour (speeders)</option>
           <option value="pod">Podracing Tour</option>
         </select>
@@ -72,8 +81,8 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
                 <td>
                   <select aria-label={`Personaje de ${nameOf(p)}`} value={characters[p] ?? ''} onChange={(e) => setCharacters({ ...characters, [p]: e.target.value })}>
                     <option value="">Elegir…</option>
-                    {league.characters.filter((c) => c.vehicle === vehicle).map((c) => <option key={c.id} value={c.id}>
-                      {c.name}{tournament.uniqueWinner !== false && spent[p]?.includes(c.id) ? ' (ya ganó con él)' : ''}
+                    {league.characters.filter((c) => c.vehicle === vehicle).map((c) => <option key={c.id} value={c.id} disabled={isBlocked(tournament, others, draft, p, c.id)}>
+                      {c.name}{rule === 'winner' && spent[p]?.includes(c.id) ? ' (ya ganó con él)' : ''}
                     </option>)}
                   </select>
                 </td>

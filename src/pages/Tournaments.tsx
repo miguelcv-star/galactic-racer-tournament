@@ -4,7 +4,15 @@ import { PodracingBanner } from '../components/art'
 import { useLeague } from '../data/context'
 import { store } from '../data/store'
 import { DEFAULT_RACE_POINTS, isFinished, progress, scaledPoints, tournamentChampions } from '../domain/scoring'
-import type { Criterion, EntryMode, Vehicle } from '../domain/types'
+import type { CharacterRule, Criterion, EntryMode, Vehicle } from '../domain/types'
+
+const CHARACTER_RULES: Record<CharacterRule, { label: string; help: string }> = {
+  winner: { label: 'Personaje ganador no repite', help: 'Quien gana con un personaje no vuelve a sumar victoria con él en este torneo.' },
+  once: { label: 'Cada personaje, una sola gira', help: 'Un piloto no puede volver a elegir un personaje con el que ya corrió una gira, ganara o no.' },
+  fixed: { label: 'Mismo personaje en todo el torneo', help: 'Cada piloto corre todas las giras con el personaje de su primera gira (uno para speeder y otro para pod).' },
+  exclusive: { label: 'Sin compartir personaje en la gira', help: 'En una misma gira, dos pilotos no pueden usar el mismo personaje.' },
+  free: { label: 'Libre', help: 'Sin restricciones: se puede repetir y ganar varias veces con el mismo personaje.' },
+}
 
 const parseTable = (text: string) => text.split(/[\s,;]+/).filter(Boolean).map(Number)
 
@@ -19,7 +27,7 @@ export default function Tournaments() {
   const [vehicle, setVehicle] = useState<Vehicle | ''>('')
   const [entryMode, setEntryMode] = useState<EntryMode>('races')
   const [criterion, setCriterion] = useState<Criterion>('points')
-  const [uniqueWinner, setUniqueWinner] = useState(true)
+  const [characterRule, setCharacterRule] = useState<CharacterRule>('winner')
   const [raceTable, setRaceTable] = useState(DEFAULT_RACE_POINTS.join(', '))
   const [racesPerGira, setRacesPerGira] = useState(4)
   const [giraTable, setGiraTable] = useState('')
@@ -40,7 +48,7 @@ export default function Tournaments() {
       id, seasonId: activeSeason.id, name: name.trim(), playerIds, entryMode,
       giraCount: byTarget ? 0 : giraCount, criterion: byTarget ? 'wins' : criterion,
       ...(byTarget && { targetWins }), ...(vehicle && { vehicle }),
-      uniqueWinner, racePoints, giraPoints, giraBonus, tournamentBonus, createdAt: Date.now(),
+      characterRule, racePoints, giraPoints, giraBonus, tournamentBonus, createdAt: Date.now(),
     } as { id: string }))
     if (ok) navigate(`/torneos/${id}`)
   }
@@ -85,13 +93,10 @@ export default function Tournaments() {
             {league.players.length < 2 && <p className="muted">Agrega pilotos en <Link to="/ajustes">Ajustes</Link>.</p>}
           </fieldset>
           <label>Modalidad de personajes
-            <select value={uniqueWinner ? 'unique' : 'free'} onChange={(e) => setUniqueWinner(e.target.value === 'unique')}>
-              <option value="unique">Personaje ganador no repite</option>
-              <option value="free">Libre</option>
+            <select value={characterRule} onChange={(e) => setCharacterRule(e.target.value as CharacterRule)}>
+              {Object.entries(CHARACTER_RULES).map(([value, rule]) => <option key={value} value={value}>{rule.label}</option>)}
             </select>
-            <small>{uniqueWinner
-              ? 'Quien gana con un personaje no vuelve a sumar victoria con él en este torneo.'
-              : 'Se puede ganar varias veces con el mismo personaje.'}</small>
+            <small>{CHARACTER_RULES[characterRule].help}</small>
           </label>
           <div className="grid2">
             <label>El torneo termina
