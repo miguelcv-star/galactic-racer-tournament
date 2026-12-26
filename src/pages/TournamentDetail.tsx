@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Emblem } from '../components/art'
 import { Standings } from '../components/Standings'
 import { useLeague } from '../data/context'
+import { rulesSummary } from '../domain/rules'
 import { store } from '../data/store'
 import { characterRule, giraOutcomes, girasOf, giraResults, isFinished, progress, spentCharacters, tournamentChampions, tournamentStandings, usedThisRound } from '../domain/scoring'
 import type { Gira } from '../domain/types'
@@ -51,10 +52,13 @@ export default function TournamentDetail() {
   return (
     <>
       <h1>{tournament.name}</h1>
-      <p className="muted">
-        {season?.name} · {progress(tournament, league.giras)} · gana {tournament.targetWins ? 'quien llegue primero a la meta' : tournament.criterion === 'wins' ? 'quien gane más giras' : 'quien sume más puntos'}
-        {' '}· bono gira {tournament.giraBonus} · bono torneo {tournament.tournamentBonus}
-      </p>
+      <p className="muted">{season?.name} · {progress(tournament, league.giras)}</p>
+      <section className="panel">
+        <h2>Reglas del torneo</h2>
+        <dl className="rules">
+          {rulesSummary(tournament).map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+        </dl>
+      </section>
       {finished && <p className="champion">🏆 Campeón: <strong>{tournamentChampions(tournament, league.giras).map(nameOf).join(' y ')}</strong></p>}
 
       <section className="panel">

@@ -2,17 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { PodracingBanner } from '../components/art'
 import { useLeague } from '../data/context'
+import { CHARACTER_RULES, rulesSummary } from '../domain/rules'
 import { store } from '../data/store'
 import { DEFAULT_RACE_POINTS, isFinished, progress, scaledPoints, tournamentChampions } from '../domain/scoring'
 import type { CharacterRule, Criterion, EntryMode, Vehicle } from '../domain/types'
-
-const CHARACTER_RULES: Record<CharacterRule, { label: string; help: string }> = {
-  winner: { label: 'Personaje ganador no repite', help: 'Quien gana con un personaje no vuelve a sumar victoria con él en este torneo.' },
-  once: { label: 'Cada personaje, una sola gira', help: 'Un piloto no repite personaje, gane o no, hasta haber usado todos los de ese tipo; entonces vuelven a estar disponibles.' },
-  fixed: { label: 'Mismo personaje en todo el torneo', help: 'Cada piloto corre todas las giras con el personaje de su primera gira (uno para speeder y otro para pod).' },
-  exclusive: { label: 'Sin compartir personaje en la gira', help: 'En una misma gira, dos pilotos no pueden usar el mismo personaje.' },
-  free: { label: 'Libre', help: 'Sin restricciones: se puede repetir y ganar varias veces con el mismo personaje.' },
-}
 
 const parseTable = (text: string) => text.split(/[\s,;]+/).filter(Boolean).map(Number)
 
@@ -69,6 +62,8 @@ export default function Tournaments() {
                 <span>{isFinished(t, league.giras)
                   ? `🏆 ${tournamentChampions(t, league.giras).map(nameOf).join(' y ')}`
                   : `En curso: ${progress(t, league.giras)}`}</span>
+                <small className="muted">{rulesSummary(t).slice(0, 4)
+                  .map((r) => (r.label === 'Personajes' ? r.value.split('.')[0] : r.value)).join(' · ')}</small>
               </Link>
             </li>
           ))}
@@ -106,8 +101,8 @@ export default function Tournaments() {
               </select>
             </label>
             {byTarget
-              ? <label>Victorias para ganar<input type="number" min="1" value={targetWins} onChange={(e) => setTargetWins(+e.target.value)} /></label>
-              : <label>Número de giras<input type="number" min="1" value={giraCount} onChange={(e) => setGiraCount(+e.target.value)} /></label>}
+              ? <label>Victorias para ganar<input type="number" onWheel={(e) => e.currentTarget.blur()} min="1" value={targetWins} onChange={(e) => setTargetWins(+e.target.value)} /></label>
+              : <label>Número de giras<input type="number" onWheel={(e) => e.currentTarget.blur()} min="1" value={giraCount} onChange={(e) => setGiraCount(+e.target.value)} /></label>}
             <label>Tipo de giras
               <select value={vehicle} onChange={(e) => setVehicle(e.target.value as Vehicle | '')}>
                 <option value="">Cualquiera</option>
@@ -129,17 +124,17 @@ export default function Tournaments() {
                 </select>
               </label>
             )}
-            <label>Bono por gira ganada<input type="number" min="0" value={giraBonus} onChange={(e) => setGiraBonus(+e.target.value)} /></label>
-            <label>Bono por torneo ganado<input type="number" min="0" value={tournamentBonus} onChange={(e) => setTournamentBonus(+e.target.value)} /></label>
+            <label>Bono por gira ganada<input type="number" onWheel={(e) => e.currentTarget.blur()} min="0" value={giraBonus} onChange={(e) => setGiraBonus(+e.target.value)} /></label>
+            <label>Bono por torneo ganado<input type="number" onWheel={(e) => e.currentTarget.blur()} min="0" value={tournamentBonus} onChange={(e) => setTournamentBonus(+e.target.value)} /></label>
           </div>
           <label>Puntos por posición en carrera (1.º, 2.º, …)<input value={raceTable} onChange={(e) => setRaceTable(e.target.value)} /></label>
           {entryMode === 'final' && (
             <>
-              <label>Carreras que tiene cada gira<input type="number" min="1" value={racesPerGira} onChange={(e) => setRacesPerGira(+e.target.value)} /></label>
+              <label>Carreras que tiene cada gira<input type="number" onWheel={(e) => e.currentTarget.blur()} min="1" value={racesPerGira} onChange={(e) => setRacesPerGira(+e.target.value)} /></label>
               <label>Puntos por posición final de la gira<input value={giraTable || suggestedGiraTable} onChange={(e) => setGiraTable(e.target.value)} /></label>
             </>
           )}
-          <button disabled={!valid}>Crear torneo</button>
+          <button disabled={!valid}>Crear torneo · {byTarget ? `meta ${targetWins} victorias` : `${giraCount} giras`}</button>
         </form>
       )}
     </>

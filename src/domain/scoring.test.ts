@@ -4,6 +4,7 @@ import {
   spentCharacters, tournamentChampions, tournamentStandings,
 } from './scoring'
 import { headToHead, playerStats, pointsTimeline } from './stats'
+import { DEFAULT_CHARACTERS } from '../data/characters'
 import type { Gira, League, Positions, Season, Tournament } from './types'
 
 const t = (over: Partial<Tournament> = {}): Tournament => ({
@@ -81,6 +82,18 @@ describe('modalidades que bloquean la elección', () => {
     const more = [...played, gira(3, [], { ana: 'sebulba' })]
     expect(isBlocked(rule, more, gira(4, []), 'ana', 'sebulba', pool)).toBe(true)
     expect(isBlocked(rule, more, gira(4, []), 'ana', 'gasgano', pool)).toBe(false)
+  })
+  it('una sola gira: se pueden jugar 10 giras con 8 pods', () => {
+    const pods = DEFAULT_CHARACTERS.filter((c) => c.vehicle === 'pod')
+    expect(pods).toHaveLength(8)
+    const rule = t({ characterRule: 'once', giraCount: 10, vehicle: 'pod' })
+    const played: Gira[] = []
+    for (let order = 1; order <= 10; order++) {
+      const next = gira(order, [])
+      const free = pods.find((c) => !isBlocked(rule, played, next, 'ana', c.id, pods))
+      expect(free).toBeDefined()
+      played.push({ ...next, characters: { ana: free!.id } })
+    }
   })
   it('mismo personaje: solo el de su primera gira con ese vehículo', () => {
     const rule = t({ characterRule: 'fixed' })
