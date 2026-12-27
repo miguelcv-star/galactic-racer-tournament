@@ -671,6 +671,21 @@
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 2,
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 3
       }
+    },
+    {
+      "id": "c2d1cc32-6c05-437c-b9bb-042b73d84628",
+      "tournamentId": "931a4bf3-175b-4f29-85b7-6cbb53a69d4b",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "clegg-holdfast",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "dud-bolt"
+      },
+      "order": 3,
+      "races": [],
+      "final": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 3,
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1
+      }
     }
   ]
 }
