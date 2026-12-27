@@ -15,6 +15,9 @@ export function rulesSummary(t: Tournament): { label: string; value: string }[] 
   return [
     { label: 'Duración', value: t.targetWins ? `Hasta que alguien gane ${t.targetWins} giras` : `${t.giraCount} giras` },
     { label: 'Gana', value: t.targetWins ? 'Quien llegue primero a la meta' : t.criterion === 'wins' ? 'Quien gane más giras' : 'Quien sume más puntos' },
+    ...(t.suddenDeath
+      ? [{ label: 'Muerte súbita', value: `El torneo se cierra cuando nadie puede alcanzar al líder${t.racesPerGira ? ` (máximo ${t.racesPerGira} carreras por gira)` : ''}` }]
+      : []),
     { label: 'Vehículos', value: t.vehicle === 'pod' ? 'Solo podracing' : t.vehicle === 'speeder' ? 'Solo speeders' : 'Cualquiera' },
     { label: 'Personajes', value: `${rule.label}. ${rule.help}` },
     { label: 'Registro', value: t.entryMode === 'final' ? 'Solo el final de la gira' : 'Carrera por carrera' },

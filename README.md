@@ -36,6 +36,8 @@ Antes de cambiar código en tu computador, ejecuta `git pull` para traer lo publ
 ## Reglas de la liga
 
 - Los puntos, bonos, número de giras y criterio de ganador se configuran en cada torneo.
+- **Muerte súbita** (opcional, en torneos por número de giras): el torneo se cierra en cuanto nadie
+  puede alcanzar ni empatar al líder, sea en giras ganadas o en puntos.
 - La modalidad de personajes se elige al crear el torneo:
   - **Personaje ganador no repite:** si ganas una gira con un personaje con el que ya ganaste en ese
     torneo, la victoria y su bono no cuentan; los puntos de carrera sí. La victoria no pasa al segundo.

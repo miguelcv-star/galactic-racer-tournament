@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DEFAULT_RACE_POINTS, giraOutcomes, giraWinner, isBlocked, scaledPoints, seasonStandings,
+  DEFAULT_RACE_POINTS, giraOutcomes, giraWinner, isBlocked, isFinished, suddenDeathWinner, scaledPoints, seasonStandings,
   spentCharacters, tournamentChampions, tournamentStandings,
 } from './scoring'
 import { headToHead, playerStats, pointsTimeline } from './stats'
@@ -142,6 +142,30 @@ describe('torneo por victorias', () => {
   })
   it('gana quien llega primero a la meta', () => {
     expect(tournamentChampions(meta, [win(1, 'sebulba'), win(2, 'gasgano')])).toEqual(['ana'])
+  })
+})
+
+describe('muerte súbita', () => {
+  const win = (order: number) => gira(order, [{ ana: 1, beto: 2 }])
+  const wins = t({ suddenDeath: true, criterion: 'wins', giraCount: 5 })
+  it('por giras: cierra solo cuando el rival ya no puede ni empatar', () => {
+    expect(suddenDeathWinner(wins, [win(1), win(2)])).toBeNull()
+    expect(suddenDeathWinner(wins, [win(1), win(2), win(3)])).toBe('ana')
+    expect(tournamentChampions(wins, [win(1), win(2), win(3)])).toEqual(['ana'])
+    expect(isFinished({ ...wins, suddenDeath: false }, [win(1), win(2), win(3)])).toBe(false)
+  })
+  it('por puntos: cuenta las carreras y bonos que faltan', () => {
+    // Ventaja de 13 por gira ganada (15 + 10 - 12); en juego, 25 por gira restante.
+    const points = t({ suddenDeath: true, giraCount: 4, racesPerGira: 1 })
+    expect(suddenDeathWinner(points, [win(1), win(2)])).toBeNull()
+    expect(suddenDeathWinner(points, [win(1), win(2), win(3)])).toBe('ana')
+    expect(suddenDeathWinner({ ...points, racesPerGira: undefined }, [win(1), win(2), win(3)])).toBeNull()
+  })
+  it('por puntos con solo el final de la gira', () => {
+    const final = t({ suddenDeath: true, giraCount: 3, entryMode: 'final', giraPoints: [60, 10], giraBonus: 0 })
+    const g = (order: number) => gira(order, [], {}, { final: { ana: 1, beto: 2 } })
+    expect(suddenDeathWinner(final, [g(1)])).toBeNull()
+    expect(suddenDeathWinner(final, [g(1), g(2)])).toBe('ana')
   })
 })
 

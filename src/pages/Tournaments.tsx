@@ -4,7 +4,7 @@ import { PodracingBanner } from '../components/art'
 import { useLeague } from '../data/context'
 import { CHARACTER_RULES, rulesSummary } from '../domain/rules'
 import { store } from '../data/store'
-import { DEFAULT_RACE_POINTS, isFinished, progress, scaledPoints, tournamentChampions } from '../domain/scoring'
+import { DEFAULT_RACE_POINTS, isFinished, progress, scaledPoints, suddenDeathWinner, tournamentChampions } from '../domain/scoring'
 import type { CharacterRule, Criterion, EntryMode, Vehicle } from '../domain/types'
 
 const parseTable = (text: string) => text.split(/[\s,;]+/).filter(Boolean).map(Number)
@@ -17,6 +17,7 @@ export default function Tournaments() {
   const [giraCount, setGiraCount] = useState(3)
   const [byTarget, setByTarget] = useState(false)
   const [targetWins, setTargetWins] = useState(8)
+  const [suddenDeath, setSuddenDeath] = useState(false)
   const [vehicle, setVehicle] = useState<Vehicle | ''>('')
   const [entryMode, setEntryMode] = useState<EntryMode>('races')
   const [criterion, setCriterion] = useState<Criterion>('points')
@@ -30,7 +31,9 @@ export default function Tournaments() {
   const racePoints = parseTable(raceTable)
   const suggestedGiraTable = scaledPoints(racePoints, racesPerGira).join(', ')
   const giraPoints = parseTable(giraTable || suggestedGiraTable)
-  const valid = name.trim() && playerIds.length >= 2 && (byTarget ? targetWins >= 1 : giraCount >= 1)
+  // La muerte súbita por puntos necesita saber cuántas carreras quedan como máximo.
+  const needsRaces = !byTarget && suddenDeath && criterion === 'points' && entryMode === 'races'
+  const valid = (!needsRaces || racesPerGira >= 1) && name.trim() && playerIds.length >= 2 && (byTarget ? targetWins >= 1 : giraCount >= 1)
     && racePoints.length > 0 && [...racePoints, ...giraPoints].every(Number.isFinite)
 
   const create = async (e: FormEvent) => {
@@ -41,6 +44,7 @@ export default function Tournaments() {
       id, seasonId: activeSeason.id, name: name.trim(), playerIds, entryMode,
       giraCount: byTarget ? 0 : giraCount, criterion: byTarget ? 'wins' : criterion,
       ...(byTarget && { targetWins }), ...(vehicle && { vehicle }),
+      ...(!byTarget && suddenDeath && { suddenDeath }), ...(needsRaces && { racesPerGira }),
       characterRule, racePoints, giraPoints, giraBonus, tournamentBonus, createdAt: Date.now(),
     } as { id: string }))
     if (ok) navigate(`/torneos/${id}`)
@@ -60,7 +64,7 @@ export default function Tournaments() {
                 <strong>{t.name}</strong>
                 <span>{league.seasons.find((s) => s.id === t.seasonId)?.name}</span>
                 <span>{isFinished(t, league.giras)
-                  ? `🏆 ${tournamentChampions(t, league.giras).map(nameOf).join(' y ')}`
+                  ? `🏆 ${tournamentChampions(t, league.giras).map(nameOf).join(' y ')}${suddenDeathWinner(t, league.giras) ? ' ⚡ muerte súbita' : ''}`
                   : `En curso: ${progress(t, league.giras)}`}</span>
                 <small className="muted">{rulesSummary(t).slice(0, 4)
                   .map((r) => (r.label === 'Personajes' ? r.value.split('.')[0] : r.value)).join(' · ')}</small>
@@ -127,6 +131,16 @@ export default function Tournaments() {
             <label>Bono por gira ganada<input type="number" onWheel={(e) => e.currentTarget.blur()} min="0" value={giraBonus} onChange={(e) => setGiraBonus(+e.target.value)} /></label>
             <label>Bono por torneo ganado<input type="number" onWheel={(e) => e.currentTarget.blur()} min="0" value={tournamentBonus} onChange={(e) => setTournamentBonus(+e.target.value)} /></label>
           </div>
+          {!byTarget && (
+            <>
+              <label className="check">
+                <input type="checkbox" checked={suddenDeath} onChange={(e) => setSuddenDeath(e.target.checked)} />
+                Muerte súbita
+              </label>
+              <p className="muted">El torneo se cierra antes de tiempo si ya nadie puede alcanzar ni empatar al líder.</p>
+              {needsRaces && <label>Máximo de carreras por gira<input type="number" onWheel={(e) => e.currentTarget.blur()} min="1" value={racesPerGira} onChange={(e) => setRacesPerGira(+e.target.value)} /></label>}
+            </>
+          )}
           <label>Puntos por posición en carrera (1.º, 2.º, …)<input value={raceTable} onChange={(e) => setRaceTable(e.target.value)} /></label>
           {entryMode === 'final' && (
             <>

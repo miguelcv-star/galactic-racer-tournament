@@ -5,7 +5,7 @@ import { Standings } from '../components/Standings'
 import { useLeague } from '../data/context'
 import { rulesSummary } from '../domain/rules'
 import { store } from '../data/store'
-import { characterRule, giraOutcomes, girasOf, giraResults, isFinished, progress, spentCharacters, tournamentChampions, tournamentStandings, usedThisRound } from '../domain/scoring'
+import { characterRule, giraOutcomes, girasOf, giraResults, isFinished, progress, spentCharacters, suddenDeathWinner, tournamentChampions, tournamentStandings, usedThisRound } from '../domain/scoring'
 import type { Gira } from '../domain/types'
 import GiraForm from './GiraForm'
 
@@ -14,6 +14,7 @@ export default function TournamentDetail() {
   const { league, session, run, nameOf, characterName } = useLeague()
   const navigate = useNavigate()
   const [editing, setEditing] = useState<Gira | 'new' | null>(null)
+  const [maxRaces, setMaxRaces] = useState(4)
   const tournament = league.tournaments.find((t) => t.id === id)
   if (!tournament) return <p className="panel">Ese torneo no existe. <Link to="/torneos">Volver</Link></p>
 
@@ -40,6 +41,24 @@ export default function TournamentDetail() {
   }[rule]
   const finished = isFinished(tournament, league.giras)
 
+  // Por puntos y carrera a carrera hace falta un máximo de carreras; no menor que las ya corridas.
+  const needsRaces = tournament.criterion === 'points' && tournament.entryMode === 'races'
+  const longest = Math.max(1, ...outcomes.map((o) => o.gira.races.length))
+
+  const toggleSuddenDeath = () => {
+    const { suddenDeath, racesPerGira: _, ...rest } = tournament
+    const next = suddenDeath
+      ? rest
+      : { ...rest, suddenDeath: true, ...(needsRaces && { racesPerGira: Math.max(maxRaces, longest) }) }
+    const winner = suddenDeathWinner(next, league.giras)
+    const question = suddenDeath
+      ? '¿Desactivar la muerte súbita?'
+      : winner
+        ? `¿Activar la muerte súbita? El torneo se cierra ya y ${nameOf(winner)} queda campeón.`
+        : '¿Activar la muerte súbita en este torneo?'
+    if (confirm(question)) run(() => store.save('tournaments', next))
+  }
+
   const removeTournament = async () => {
     if (!confirm(`¿Borrar "${tournament.name}" y todas sus giras? No se puede deshacer.`)) return
     const ok = await run(async () => {
@@ -58,8 +77,21 @@ export default function TournamentDetail() {
         <dl className="rules">
           {rulesSummary(tournament).map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
         </dl>
+        {canEdit && !tournament.targetWins && (tournament.suddenDeath || !finished) && (
+          <div className="row actions">
+            {needsRaces && !tournament.suddenDeath && (
+              <label>Máximo de carreras por gira
+                <input type="number" min={longest} value={Math.max(maxRaces, longest)}
+                  onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setMaxRaces(+e.target.value)} />
+              </label>
+            )}
+            <button className="ghost" onClick={toggleSuddenDeath}>
+              {tournament.suddenDeath ? 'Desactivar muerte súbita' : '⚡ Activar muerte súbita'}
+            </button>
+          </div>
+        )}
       </section>
-      {finished && <p className="champion">🏆 Campeón: <strong>{tournamentChampions(tournament, league.giras).map(nameOf).join(' y ')}</strong></p>}
+      {finished && <p className="champion">🏆 {suddenDeathWinner(tournament, league.giras) ? '⚡ Campeón por muerte súbita' : 'Campeón'}: <strong>{tournamentChampions(tournament, league.giras).map(nameOf).join(' y ')}</strong></p>}
 
       <section className="panel">
         <h2>Clasificación</h2>

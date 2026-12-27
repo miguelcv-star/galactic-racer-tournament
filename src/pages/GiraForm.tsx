@@ -36,7 +36,9 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
     final: isFinal ? races[0] : null,
   }
 
+  const maxRaces = tournament.racesPerGira ?? Infinity
   const problems: string[] = []
+  if (draft.races.length > maxRaces) problems.push(`Este torneo admite máximo ${maxRaces} carreras por gira.`)
   races.forEach((r, i) => {
     const taken = Object.values(r).filter((p) => p > 0)
     if (new Set(taken).size !== taken.length) problems.push(`Hay posiciones repetidas en ${isFinal ? 'el final' : `la carrera ${i + 1}`}.`)
@@ -102,7 +104,7 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
       </div>
       {!isFinal && (
         <div className="row">
-          <button type="button" className="ghost" onClick={() => setRaces([...races, {}])}>+ Carrera</button>
+          {races.length < maxRaces && <button type="button" className="ghost" onClick={() => setRaces([...races, {}])}>+ Carrera</button>}
           {races.length > 1 && <button type="button" className="ghost" onClick={() => setRaces(races.slice(0, -1))}>− Quitar última</button>}
         </div>
       )}

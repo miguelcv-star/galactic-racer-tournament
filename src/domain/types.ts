@@ -33,6 +33,10 @@ export interface Tournament {
   targetWins?: number
   /** Si está, todas las giras del torneo son de este tipo. */
   vehicle?: Vehicle
+  /** El torneo por giras se cierra cuando ya nadie puede alcanzar al líder. */
+  suddenDeath?: boolean
+  /** Máximo de carreras por gira; lo necesita la muerte súbita por puntos registrando carreras. */
+  racesPerGira?: number
   entryMode: EntryMode
   criterion: Criterion
   characterRule?: CharacterRule

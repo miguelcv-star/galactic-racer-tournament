@@ -190,8 +190,30 @@ function firstToTarget(t: Tournament, giras: Gira[]): string | null {
   return null
 }
 
+/** Lo máximo que un piloto puede sumar en una gira; Infinity si no hay límite de carreras. */
+function maxPerGira(t: Tournament): number {
+  const races = t.entryMode === 'final' ? 1 : (t.racesPerGira ?? Infinity)
+  return Math.max(0, ...tableOf(t)) * races + t.giraBonus
+}
+
+/**
+ * Muerte súbita: el líder que ningún otro piloto puede ya alcanzar, ni empatando,
+ * aunque gane todo lo que queda. null si todavía no hay ninguno.
+ */
+export function suddenDeathWinner(t: Tournament, giras: Gira[]): string | null {
+  const played = girasOf(t, giras).length
+  const remaining = t.giraCount - played
+  if (!t.suddenDeath || t.targetWins || !played || remaining <= 0) return null
+  const [leader, ...rivals] = tournamentStandings(t, giras)
+  const value = (r: Row) => (t.criterion === 'wins' ? r.giraWins : r.points)
+  const reachable = remaining * (t.criterion === 'wins' ? 1 : maxPerGira(t))
+  return rivals.every((r) => value(leader) > value(r) + reachable) ? leader.playerId : null
+}
+
 export const isFinished = (t: Tournament, giras: Gira[]) =>
-  t.targetWins ? firstToTarget(t, giras) !== null : girasOf(t, giras).length >= t.giraCount
+  t.targetWins
+    ? firstToTarget(t, giras) !== null
+    : girasOf(t, giras).length >= t.giraCount || suddenDeathWinner(t, giras) !== null
 
 /** Texto corto del avance, p. ej. "gira 2 de 3" o "5 giras · meta 8 victorias". */
 export function progress(t: Tournament, giras: Gira[]): string {
