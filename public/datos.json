@@ -518,6 +518,21 @@
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
       }
+    },
+    {
+      "id": "bcd2c9ec-1cad-4c4a-8017-9121990d427e",
+      "tournamentId": "58f97b0b-f5db-4fd7-9066-44caf5f017bf",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "clegg-holdfast",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "teemto-pagalies"
+      },
+      "order": 4,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 2
+      }
     }
   ]
 }
