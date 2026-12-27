@@ -533,6 +533,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 2
       }
+    },
+    {
+      "id": "6793880d-a020-4cdc-83ab-a98a4214b528",
+      "tournamentId": "58f97b0b-f5db-4fd7-9066-44caf5f017bf",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "dud-bolt",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "sebulba"
+      },
+      "order": 5,
+      "races": [],
+      "final": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 3,
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1
+      }
     }
   ]
 }
