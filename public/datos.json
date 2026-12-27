@@ -110,7 +110,8 @@
       ],
       "giraBonus": 10,
       "tournamentBonus": 25,
-      "createdAt": 1798319035794
+      "createdAt": 1798319035794,
+      "suddenDeath": true
     },
     {
       "id": "58f97b0b-f5db-4fd7-9066-44caf5f017bf",
