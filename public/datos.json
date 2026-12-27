@@ -701,6 +701,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 5,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1
       }
+    },
+    {
+      "id": "ec46eab3-e09d-417f-bcab-a01f9f804104",
+      "tournamentId": "931a4bf3-175b-4f29-85b7-6cbb53a69d4b",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "sebulba",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "sebulba"
+      },
+      "order": 5,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1
+      }
     }
   ]
 }
