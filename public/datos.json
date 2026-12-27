@@ -578,6 +578,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 2
       }
+    },
+    {
+      "id": "8cc992b7-88ee-4c2a-b22e-70bb4c4a3a67",
+      "tournamentId": "58f97b0b-f5db-4fd7-9066-44caf5f017bf",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "ody-mandrell",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ody-mandrell"
+      },
+      "order": 8,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 3
+      }
     }
   ]
 }
