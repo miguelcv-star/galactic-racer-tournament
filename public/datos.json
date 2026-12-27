@@ -398,6 +398,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 6
       }
+    },
+    {
+      "id": "2b7f6428-ce49-4f1a-bbd0-0b7c466bf9b7",
+      "tournamentId": "668eb63e-d4d5-45d2-8006-43cf77c94955",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "sebulba",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "mawhonic"
+      },
+      "order": 6,
+      "races": [],
+      "final": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 4,
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
+      }
     }
   ]
 }
