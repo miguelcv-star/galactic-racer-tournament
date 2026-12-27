@@ -503,6 +503,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 3
       }
+    },
+    {
+      "id": "f8258e6f-fffb-445a-81e3-51beb58a8fa6",
+      "tournamentId": "58f97b0b-f5db-4fd7-9066-44caf5f017bf",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "mawhonic",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ben-quadinaros"
+      },
+      "order": 3,
+      "races": [],
+      "final": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 1,
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
+      }
     }
   ]
 }
