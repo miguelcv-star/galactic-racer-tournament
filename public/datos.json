@@ -656,6 +656,21 @@
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 1,
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 2
       }
+    },
+    {
+      "id": "26e94225-ff48-48ff-bb3a-9efc80a48f34",
+      "tournamentId": "931a4bf3-175b-4f29-85b7-6cbb53a69d4b",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "ben-quadinaros",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ben-quadinaros"
+      },
+      "order": 2,
+      "races": [],
+      "final": {
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 2,
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 3
+      }
     }
   ]
 }
