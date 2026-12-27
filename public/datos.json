@@ -413,6 +413,21 @@
         "5a81d6dc-e408-487c-a4dc-ba858e58749a": 4,
         "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 2
       }
+    },
+    {
+      "id": "fd55b692-cf0c-4f38-9093-68ddbcf38746",
+      "tournamentId": "668eb63e-d4d5-45d2-8006-43cf77c94955",
+      "vehicle": "pod",
+      "characters": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": "teemto-pagalies",
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": "ben-quadinaros"
+      },
+      "order": 7,
+      "races": [],
+      "final": {
+        "c7843fbe-1d7c-4835-bf8c-bb5fc4d7b7ea": 3,
+        "5a81d6dc-e408-487c-a4dc-ba858e58749a": 6
+      }
     }
   ]
 }
