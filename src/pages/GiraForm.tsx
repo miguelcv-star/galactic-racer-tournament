@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useLeague } from '../data/context'
 import { store } from '../data/store'
-import { characterRule, fixedCharacter, giraOutcomes, girasOf, giraWinner, isBlocked, MAX_POSITION, spentCharacters } from '../domain/scoring'
+import { characterRule, fixedCharacter, giraOutcomes, girasOf, giraWinner, isBlocked, MAX_POSITION, RACES_PER_GIRA, spentCharacters } from '../domain/scoring'
 import type { Gira, Positions, Tournament, Vehicle } from '../domain/types'
 
 export default function GiraForm({ tournament, gira, onDone }: { tournament: Tournament; gira: Gira | null; onDone: () => void }) {
@@ -18,7 +18,9 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
       return own ? [[p, own]] : []
     }))
   const [characters, setCharacters] = useState<Record<string, string>>(() => gira?.characters ?? preset(vehicle))
-  const [races, setRaces] = useState<Positions[]>(() => (isFinal ? [gira?.final ?? {}] : gira?.races.length ? gira.races : [{}]))
+  const [races, setRaces] = useState<Positions[]>(() => (isFinal
+    ? [gira?.final ?? {}]
+    : Array.from({ length: RACES_PER_GIRA }, (_, i) => gira?.races[i] ?? {})))
 
   const setPosition = (race: number, player: string, value: string) =>
     setRaces(races.map((r, i) => {
@@ -32,13 +34,11 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
   const draft: Gira = {
     id, tournamentId: tournament.id, vehicle, characters,
     order: gira?.order ?? Math.max(0, ...others.map((g) => g.order)) + 1,
-    races: isFinal ? [] : races.filter((r) => Object.keys(r).length),
+    races: isFinal ? [] : races,
     final: isFinal ? races[0] : null,
   }
 
-  const maxRaces = tournament.racesPerGira ?? Infinity
   const problems: string[] = []
-  if (draft.races.length > maxRaces) problems.push(`Este torneo admite máximo ${maxRaces} carreras por gira.`)
   races.forEach((r, i) => {
     const taken = Object.values(r).filter((p) => p > 0)
     if (new Set(taken).size !== taken.length) problems.push(`Hay posiciones repetidas en ${isFinal ? 'el final' : `la carrera ${i + 1}`}.`)
@@ -47,7 +47,9 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
   if (missing.length) problems.push(`Falta el personaje de ${missing.map(nameOf).join(', ')}.`)
   const blocked = tournament.playerIds.filter((p) => characters[p] && isBlocked(tournament, league.giras, draft, p, characters[p], league.characters))
   if (blocked.length) problems.push(`La modalidad no permite el personaje elegido por ${blocked.map(nameOf).join(', ')}.`)
-  if (!races.some((r) => Object.keys(r).length)) problems.push('Registra al menos una posición.')
+  if (races.some((r) => !Object.keys(r).length)) {
+    problems.push(isFinal ? 'Registra al menos una posición.' : `Registra las ${RACES_PER_GIRA} carreras.`)
+  }
 
   const spent = spentCharacters(tournament, others)
   const winnerId = giraWinner(tournament, draft)
@@ -102,16 +104,12 @@ export default function GiraForm({ tournament, gira, onDone }: { tournament: Tou
           </tbody>
         </table>
       </div>
-      {!isFinal && (
-        <div className="row">
-          {races.length < maxRaces && <button type="button" className="ghost" onClick={() => setRaces([...races, {}])}>+ Carrera</button>}
-          {races.length > 1 && <button type="button" className="ghost" onClick={() => setRaces(races.slice(0, -1))}>− Quitar última</button>}
-        </div>
-      )}
       <p className="champion">
         {winnerId
           ? <>🏆 Ganador de la gira: <strong>{nameOf(winnerId)}</strong> con <strong>{characters[winnerId] ? characterName(characters[winnerId]) : '(elige su personaje)'}</strong></>
-          : 'Elige personaje y posición de cada piloto: el ganador aparece aquí.'}
+          : tournament.allOrNothing
+            ? 'Todo o nada: solo hay ganador si un piloto llega 1.º en la última carrera.'
+            : 'Elige personaje y posición de cada piloto: el ganador aparece aquí.'}
       </p>
       {voided?.winnerId && (
         <p className="warn">⚠ {nameOf(voided.winnerId)} ya ganó con {characterName(characters[voided.winnerId])}: esta victoria no contará (los puntos de carrera sí).</p>

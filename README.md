@@ -36,6 +36,12 @@ Antes de cambiar código en tu computador, ejecuta `git pull` para traer lo publ
 ## Reglas de la liga
 
 - Los puntos, bonos, número de giras y criterio de ganador se configuran en cada torneo.
+- Cada gira son 6 carreras y la gana el piloto de la liga mejor clasificado en la última.
+- Modos de torneo: número de giras, meta de victorias, ventaja de N, doble corona (pod y speeder),
+  racha y por sets.
+- **Todo o nada** (opcional, en cualquier modo): solo gana la gira quien llegue 1.º en la última
+  carrera; si nadie lo logra, nadie suma puntos.
+- Las 6 carreras se pueden anotar una a una solo en los torneos que se ganan por puntos.
 - **Muerte súbita** (opcional, en torneos por número de giras): el torneo se cierra en cuanto nadie
   puede alcanzar ni empatar al líder, sea en giras ganadas o en puntos.
 - La modalidad de personajes se elige al crear el torneo:
@@ -47,7 +53,7 @@ Antes de cambiar código en tu computador, ejecuta `git pull` para traer lo publ
     y otro para pod).
   - **Sin compartir personaje en la gira:** dos pilotos no pueden usar el mismo en una gira.
   - **Libre:** sin restricciones.
-- El ganador de una gira es el mejor entre los pilotos de la liga, aunque no haya llegado 1.º.
+- Salvo en Todo o nada, no hace falta llegar 1.º para ganar una gira.
 - La temporada suma puntos de carrera, bonos por giras y bonos por torneos ganados. Al cerrarla
   queda el campeón en el historial y la siguiente empieza en cero.
 

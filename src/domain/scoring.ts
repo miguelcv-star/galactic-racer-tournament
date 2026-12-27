@@ -1,7 +1,16 @@
-import type { Character, CharacterRule, Gira, League, Positions, Season, Tournament } from './types'
+import type { Character, CharacterRule, Gira, League, Positions, Season, Tournament, Vehicle } from './types'
 
 export const DEFAULT_RACE_POINTS = [15, 12, 10, 8, 7, 6, 5, 4, 3, 2, 1, 0]
 export const MAX_POSITION = 12
+export const RACES_PER_GIRA = 6
+
+export type Mode = 'giras' | 'target' | 'margin' | 'crown' | 'streak' | 'sets'
+
+export const modeOf = (t: Tournament): Mode =>
+  t.crown ? 'crown' : t.sets ? 'sets' : t.streak ? 'streak' : t.targetWins ? (t.winMargin ? 'margin' : 'target') : 'giras'
+
+/** Victorias necesarias para ganar un "al mejor de n". */
+export const majority = (n: number) => Math.floor(n / 2) + 1
 
 export const scaledPoints = (table: number[], races: number) => table.map((p) => p * races)
 
@@ -31,32 +40,23 @@ export const giraResults = (t: Tournament, g: Gira): Positions[] =>
 
 const tableOf = (t: Tournament) => (t.entryMode === 'final' ? t.giraPoints : t.racePoints)
 
-export function giraScores(t: Tournament, g: Gira): Record<string, number> {
-  const scores: Record<string, number> = {}
-  for (const id of t.playerIds) {
-    scores[id] = giraResults(t, g).reduce((sum, r) => sum + pointsFor(tableOf(t), r[id] ?? 0), 0)
-  }
-  return scores
+/** Gana quien quede mejor en la última carrera (o en el final). null si no hay ganador. */
+export function giraWinner(t: Tournament, g: Gira): string | null {
+  const last = giraResults(t, g).at(-1) ?? {}
+  const [best] = t.playerIds.filter((id) => (last[id] ?? 0) > 0).sort((a, b) => last[a] - last[b])
+  if (!best || (t.allOrNothing && last[best] !== 1)) return null
+  return best
 }
 
-/** Ganador de la gira entre los jugadores de la liga. null si nadie terminó. */
-export function giraWinner(t: Tournament, g: Gira): string | null {
-  const results = giraResults(t, g)
-  const present = t.playerIds.filter((id) => results.some((r) => (r[id] ?? 0) > 0))
-  if (!present.length) return null
-  const scores = giraScores(t, g)
-  const place = (r: Positions, id: string) => ((r[id] ?? 0) > 0 ? r[id] : Infinity)
-  const sorted = [...present].sort((a, b) => {
-    if (scores[a] !== scores[b]) return scores[b] - scores[a]
-    // Empate: decide la última carrera (y si sigue, las anteriores).
-    for (let i = results.length - 1; i >= 0; i--) {
-      const pa = place(results[i], a)
-      const pb = place(results[i], b)
-      if (pa !== pb) return pa < pb ? -1 : 1
-    }
-    return 0
-  })
-  return sorted[0]
+export function giraScores(t: Tournament, g: Gira): Record<string, number> {
+  const scores: Record<string, number> = {}
+  const winner = t.allOrNothing ? giraWinner(t, g) : null
+  for (const id of t.playerIds) {
+    scores[id] = t.allOrNothing && id !== winner
+      ? 0
+      : giraResults(t, g).reduce((sum, r) => sum + pointsFor(tableOf(t), r[id] ?? 0), 0)
+  }
+  return scores
 }
 
 export const characterRule = (t: Tournament): CharacterRule =>
@@ -173,26 +173,80 @@ export function tournamentStandings(t: Tournament, giras: Gira[]): Row[] {
       winner.points += t.giraBonus
     }
   }
-  return rank([...rows.values()], t.criterion === 'wins' ? byWins : byPoints)
+  const compare = t.criterion === 'wins' ? byWins : byPoints
+  const mode = modeOf(t)
+  if (mode !== 'sets' && mode !== 'streak' && mode !== 'crown') return rank([...rows.values()], compare)
+  // En estos modos el campeón puede no ser quien más giras o puntos suma: va primero.
+  const { champions, sets } = goal(t, giras)
+  const first = (r: Row) => (champions.includes(r.playerId) ? 1 : 0)
+  return rank([...rows.values()], (a, b) =>
+    first(b) - first(a) || (sets[b.playerId] ?? 0) - (sets[a.playerId] ?? 0) || compare(a, b))
 }
 
 export const girasOf = (t: Tournament, giras: Gira[]) => giras.filter((g) => g.tournamentId === t.id)
 
-/** En torneos por victorias: el primero en llegar a la meta. */
-function firstToTarget(t: Tournament, giras: Gira[]): string | null {
-  const wins = new Map<string, number>()
-  for (const { winnerId, voided } of giraOutcomes(t, giras)) {
-    if (!winnerId || voided) continue
-    const total = (wins.get(winnerId) ?? 0) + 1
-    if (total >= t.targetWins!) return winnerId
-    wins.set(winnerId, total)
-  }
-  return null
+export interface Goal {
+  /** Vacío mientras nadie haya cumplido la meta. */
+  champions: string[]
+  wins: Record<string, number>
+  /** Racha vigente. */
+  streak: Record<string, number>
+  sets: Record<string, number>
+  /** Giras ganadas en el set en curso. */
+  setWins: Record<string, number>
+  /** Victorias o puntos en cada vehículo (doble corona). */
+  crown: Record<string, Record<Vehicle, number>>
 }
 
-/** Lo máximo que un piloto puede sumar en una gira; Infinity si no hay límite de carreras. */
+/** Avance en los modos con meta: recorre las giras hasta que alguien la cumple. */
+export function goal(t: Tournament, giras: Gira[]): Goal {
+  const zero = () => Object.fromEntries(t.playerIds.map((id) => [id, 0]))
+  const state: Goal = {
+    champions: [], wins: zero(), streak: zero(), sets: zero(), setWins: zero(),
+    crown: Object.fromEntries(t.playerIds.map((id) => [id, { speeder: 0, pod: 0 }])),
+  }
+  const mode = modeOf(t)
+  if (mode === 'giras') return state
+  for (const { gira, winnerId, voided } of giraOutcomes(t, giras)) {
+    const winner = winnerId && !voided ? winnerId : null
+    if (winner) state.wins[winner]++
+    for (const id of t.playerIds) state.streak[id] = id === winner ? state.streak[id] + 1 : 0
+
+    if (mode === 'crown') {
+      const scores = giraScores(t, gira)
+      for (const id of t.playerIds) {
+        state.crown[id][gira.vehicle] += t.crown!.by === 'wins'
+          ? (id === winner ? 1 : 0)
+          : scores[id] + (id === winner ? t.giraBonus : 0)
+      }
+      const reached = t.playerIds.filter((id) => Math.min(state.crown[id].pod, state.crown[id].speeder) >= t.crown!.target)
+      const total = (id: string) => state.crown[id].pod + state.crown[id].speeder
+      const best = Math.max(...reached.map(total))
+      state.champions = reached.filter((id) => total(id) === best)
+    } else if (winner) {
+      if (mode === 'streak') {
+        if (state.streak[winner] >= t.streak!) state.champions = [winner]
+      } else if (mode === 'sets') {
+        if (++state.setWins[winner] >= majority(t.sets!.giras)) {
+          state.sets[winner]++
+          state.setWins = zero()
+          if (state.sets[winner] >= majority(t.sets!.count)) state.champions = [winner]
+        }
+      } else {
+        const second = Math.max(0, ...t.playerIds.filter((id) => id !== winner).map((id) => state.wins[id]))
+        if (state.wins[winner] >= t.targetWins! && state.wins[winner] - second >= (t.winMargin ?? 1)) {
+          state.champions = [winner]
+        }
+      }
+    }
+    if (state.champions.length) break
+  }
+  return state
+}
+
+/** Lo máximo que un piloto puede sumar en una gira. */
 function maxPerGira(t: Tournament): number {
-  const races = t.entryMode === 'final' ? 1 : (t.racesPerGira ?? Infinity)
+  const races = t.entryMode === 'final' ? 1 : RACES_PER_GIRA
   return Math.max(0, ...tableOf(t)) * races + t.giraBonus
 }
 
@@ -203,7 +257,7 @@ function maxPerGira(t: Tournament): number {
 export function suddenDeathWinner(t: Tournament, giras: Gira[]): string | null {
   const played = girasOf(t, giras).length
   const remaining = t.giraCount - played
-  if (!t.suddenDeath || t.targetWins || !played || remaining <= 0) return null
+  if (!t.suddenDeath || modeOf(t) !== 'giras' || !played || remaining <= 0) return null
   const [leader, ...rivals] = tournamentStandings(t, giras)
   const value = (r: Row) => (t.criterion === 'wins' ? r.giraWins : r.points)
   const reachable = remaining * (t.criterion === 'wins' ? 1 : maxPerGira(t))
@@ -211,21 +265,33 @@ export function suddenDeathWinner(t: Tournament, giras: Gira[]): string | null {
 }
 
 export const isFinished = (t: Tournament, giras: Gira[]) =>
-  t.targetWins
-    ? firstToTarget(t, giras) !== null
-    : girasOf(t, giras).length >= t.giraCount || suddenDeathWinner(t, giras) !== null
+  modeOf(t) === 'giras'
+    ? girasOf(t, giras).length >= t.giraCount || suddenDeathWinner(t, giras) !== null
+    : goal(t, giras).champions.length > 0
 
-/** Texto corto del avance, p. ej. "gira 2 de 3" o "5 giras · meta 8 victorias". */
+/** Texto corto de la meta, p. ej. "meta 8 victorias". */
+export function goalText(t: Tournament): string {
+  switch (modeOf(t)) {
+    case 'target': return `meta ${t.targetWins} victorias`
+    case 'margin': return `meta ${t.targetWins} victorias con ventaja de ${t.winMargin}`
+    case 'streak': return `racha de ${t.streak}`
+    case 'sets': return `al mejor de ${t.sets!.count} sets`
+    case 'crown': return `doble corona a ${t.crown!.target} ${t.crown!.by === 'wins' ? 'victorias' : 'puntos'}`
+    default: return `${t.giraCount} giras`
+  }
+}
+
+/** Texto corto del avance, p. ej. "2/3 giras" o "5 giras · meta 8 victorias". */
 export function progress(t: Tournament, giras: Gira[]): string {
   const played = girasOf(t, giras).length
-  return t.targetWins
-    ? `${played} ${played === 1 ? 'gira' : 'giras'} · meta ${t.targetWins} victorias`
-    : `${played}/${t.giraCount} giras`
+  return modeOf(t) === 'giras'
+    ? `${played}/${t.giraCount} giras`
+    : `${played} ${played === 1 ? 'gira' : 'giras'} · ${goalText(t)}`
 }
 
 export function tournamentChampions(t: Tournament, giras: Gira[]): string[] {
   if (!isFinished(t, giras)) return []
-  if (t.targetWins) return [firstToTarget(t, giras)!]
+  if (modeOf(t) !== 'giras') return goal(t, giras).champions
   return tournamentStandings(t, giras).filter((r) => r.rank === 1).map((r) => r.playerId)
 }
 

@@ -35,8 +35,16 @@ export interface Tournament {
   vehicle?: Vehicle
   /** El torneo por giras se cierra cuando ya nadie puede alcanzar al líder. */
   suddenDeath?: boolean
-  /** Máximo de carreras por gira; lo necesita la muerte súbita por puntos registrando carreras. */
-  racesPerGira?: number
+  /** Con targetWins: además hay que sacarle esta ventaja de victorias al segundo. */
+  winMargin?: number
+  /** Gana quien encadene este número de giras. */
+  streak?: number
+  /** Sets al mejor de `giras`; el torneo, al mejor de `count` sets. */
+  sets?: { giras: number; count: number }
+  /** Doble corona: la meta hay que alcanzarla en pod y en speeder. */
+  crown?: { by: Criterion; target: number }
+  /** Solo gana la gira quien llegue 1.º en la última carrera; si no, nadie suma. */
+  allOrNothing?: boolean
   entryMode: EntryMode
   criterion: Criterion
   characterRule?: CharacterRule

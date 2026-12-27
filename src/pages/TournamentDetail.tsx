@@ -5,8 +5,8 @@ import { Standings } from '../components/Standings'
 import { useLeague } from '../data/context'
 import { rulesSummary } from '../domain/rules'
 import { store } from '../data/store'
-import { characterRule, giraOutcomes, girasOf, giraResults, isFinished, progress, spentCharacters, suddenDeathWinner, tournamentChampions, tournamentStandings, usedThisRound } from '../domain/scoring'
-import type { Gira } from '../domain/types'
+import { characterRule, giraOutcomes, girasOf, giraResults, goal, isFinished, majority, modeOf, progress, spentCharacters, suddenDeathWinner, tournamentChampions, tournamentStandings, usedThisRound } from '../domain/scoring'
+import type { Gira, Tournament } from '../domain/types'
 import GiraForm from './GiraForm'
 
 export default function TournamentDetail() {
@@ -14,7 +14,6 @@ export default function TournamentDetail() {
   const { league, session, run, nameOf, characterName } = useLeague()
   const navigate = useNavigate()
   const [editing, setEditing] = useState<Gira | 'new' | null>(null)
-  const [maxRaces, setMaxRaces] = useState(4)
   const tournament = league.tournaments.find((t) => t.id === id)
   if (!tournament) return <p className="panel">Ese torneo no existe. <Link to="/torneos">Volver</Link></p>
 
@@ -41,15 +40,12 @@ export default function TournamentDetail() {
   }[rule]
   const finished = isFinished(tournament, league.giras)
 
-  // Por puntos y carrera a carrera hace falta un máximo de carreras; no menor que las ya corridas.
-  const needsRaces = tournament.criterion === 'points' && tournament.entryMode === 'races'
-  const longest = Math.max(1, ...outcomes.map((o) => o.gira.races.length))
+  const mode = modeOf(tournament)
+  const state = goal(tournament, league.giras)
 
   const toggleSuddenDeath = () => {
-    const { suddenDeath, racesPerGira: _, ...rest } = tournament
-    const next = suddenDeath
-      ? rest
-      : { ...rest, suddenDeath: true, ...(needsRaces && { racesPerGira: Math.max(maxRaces, longest) }) }
+    const { suddenDeath, ...rest } = tournament
+    const next: Tournament = suddenDeath ? rest : { ...rest, suddenDeath: true }
     const winner = suddenDeathWinner(next, league.giras)
     const question = suddenDeath
       ? '¿Desactivar la muerte súbita?'
@@ -57,6 +53,17 @@ export default function TournamentDetail() {
         ? `¿Activar la muerte súbita? El torneo se cierra ya y ${nameOf(winner)} queda campeón.`
         : '¿Activar la muerte súbita en este torneo?'
     if (confirm(question)) run(() => store.save('tournaments', next))
+  }
+
+  /** Cuánto le falta a cada piloto, según el modo. */
+  const advance = (p: string) => {
+    if (mode === 'streak') return `racha ${state.streak[p]} de ${tournament.streak}`
+    if (mode === 'sets') return `sets ${state.sets[p]} de ${majority(tournament.sets!.count)} · set actual ${state.setWins[p]} de ${majority(tournament.sets!.giras)}`
+    if (mode === 'crown') {
+      const { by, target } = tournament.crown!
+      return `pod ${state.crown[p].pod}/${target} · speeder ${state.crown[p].speeder}/${target} ${by === 'wins' ? 'victorias' : 'puntos'}`
+    }
+    return `${state.wins[p]} de ${tournament.targetWins} victorias`
   }
 
   const removeTournament = async () => {
@@ -77,14 +84,8 @@ export default function TournamentDetail() {
         <dl className="rules">
           {rulesSummary(tournament).map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
         </dl>
-        {canEdit && !tournament.targetWins && (tournament.suddenDeath || !finished) && (
+        {canEdit && mode === 'giras' && (tournament.suddenDeath || !finished) && (
           <div className="row actions">
-            {needsRaces && !tournament.suddenDeath && (
-              <label>Máximo de carreras por gira
-                <input type="number" min={longest} value={Math.max(maxRaces, longest)}
-                  onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setMaxRaces(+e.target.value)} />
-              </label>
-            )}
             <button className="ghost" onClick={toggleSuddenDeath}>
               {tournament.suddenDeath ? 'Desactivar muerte súbita' : '⚡ Activar muerte súbita'}
             </button>
@@ -98,14 +99,14 @@ export default function TournamentDetail() {
         <Standings rows={tournamentStandings(tournament, league.giras)} />
       </section>
 
-      {(showsCharacters || tournament.targetWins) && <section className="panel">
-        <h2>{tournament.targetWins ? `Avance${showsCharacters ? ` y ${panel.title.toLowerCase()}` : ''}` : panel.title}</h2>
+      {(showsCharacters || mode !== 'giras') && <section className="panel">
+        <h2>{mode !== 'giras' ? `Avance${showsCharacters ? ` y ${panel.title.toLowerCase()}` : ''}` : panel.title}</h2>
         {panel.help && <p className="muted">{panel.help}</p>}
         <ul className="spent">
           {tournament.playerIds.map((p) => (
             <li key={p}>
               <strong>{nameOf(p)}</strong>
-              {tournament.targetWins && <span className="warn">{outcomes.filter((o) => o.winnerId === p && !o.voided).length} de {tournament.targetWins} victorias</span>}
+              {mode !== 'giras' && <span className="warn">{advance(p)}</span>}
               {listed(p).map((c) => <span key={c} className="chip"><Emblem id={c} name={characterName(c)} size={24} />{characterName(c)}</span>)}
               {showsCharacters && !listed(p).length && <span className="muted">ninguno</span>}
             </li>

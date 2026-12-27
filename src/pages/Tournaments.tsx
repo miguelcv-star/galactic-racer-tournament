@@ -2,10 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { PodracingBanner } from '../components/art'
 import { useLeague } from '../data/context'
-import { CHARACTER_RULES, rulesSummary } from '../domain/rules'
+import { CHARACTER_RULES, shortRules } from '../domain/rules'
 import { store } from '../data/store'
-import { DEFAULT_RACE_POINTS, isFinished, progress, scaledPoints, suddenDeathWinner, tournamentChampions } from '../domain/scoring'
-import type { CharacterRule, Criterion, EntryMode, Vehicle } from '../domain/types'
+import { DEFAULT_RACE_POINTS, goalText, isFinished, progress, RACES_PER_GIRA, scaledPoints, suddenDeathWinner, tournamentChampions, type Mode } from '../domain/scoring'
+import type { CharacterRule, Criterion, EntryMode, Tournament, Vehicle } from '../domain/types'
 
 const parseTable = (text: string) => text.split(/[\s,;]+/).filter(Boolean).map(Number)
 
@@ -15,7 +15,15 @@ export default function Tournaments() {
   const [name, setName] = useState('')
   const [playerIds, setPlayers] = useState<string[]>([])
   const [giraCount, setGiraCount] = useState(3)
-  const [byTarget, setByTarget] = useState(false)
+  const [mode, setMode] = useState<Mode>('giras')
+  const [winMargin, setWinMargin] = useState(2)
+  const [streak, setStreak] = useState(3)
+  const [setGiras, setSetGiras] = useState(5)
+  const [setCount, setSetCount] = useState(3)
+  const [crownBy, setCrownBy] = useState<Criterion>('wins')
+  const [crownWins, setCrownWins] = useState(4)
+  const [crownPoints, setCrownPoints] = useState(300)
+  const [allOrNothing, setAllOrNothing] = useState(false)
   const [targetWins, setTargetWins] = useState(8)
   const [suddenDeath, setSuddenDeath] = useState(false)
   const [vehicle, setVehicle] = useState<Vehicle | ''>('')
@@ -23,17 +31,42 @@ export default function Tournaments() {
   const [criterion, setCriterion] = useState<Criterion>('points')
   const [characterRule, setCharacterRule] = useState<CharacterRule>('winner')
   const [raceTable, setRaceTable] = useState(DEFAULT_RACE_POINTS.join(', '))
-  const [racesPerGira, setRacesPerGira] = useState(4)
   const [giraTable, setGiraTable] = useState('')
   const [giraBonus, setGiraBonus] = useState(10)
   const [tournamentBonus, setTournamentBonus] = useState(25)
 
   const racePoints = parseTable(raceTable)
-  const suggestedGiraTable = scaledPoints(racePoints, racesPerGira).join(', ')
+  const suggestedGiraTable = scaledPoints(racePoints, RACES_PER_GIRA).join(', ')
   const giraPoints = parseTable(giraTable || suggestedGiraTable)
-  // La muerte súbita por puntos necesita saber cuántas carreras quedan como máximo.
-  const needsRaces = !byTarget && suddenDeath && criterion === 'points' && entryMode === 'races'
-  const valid = (!needsRaces || racesPerGira >= 1) && name.trim() && playerIds.length >= 2 && (byTarget ? targetWins >= 1 : giraCount >= 1)
+
+  // Carrera por carrera solo tiene sentido si el torneo se gana por puntos.
+  const byPoints = (mode === 'giras' && criterion === 'points') || (mode === 'crown' && crownBy === 'points')
+  const entry: EntryMode = byPoints ? entryMode : 'final'
+  const usesTarget = mode === 'target' || mode === 'margin'
+  const crownTarget = crownBy === 'wins' ? crownWins : crownPoints
+
+  const settings: Partial<Tournament> & Pick<Tournament, 'giraCount' | 'criterion'> = {
+    giraCount: mode === 'giras' ? giraCount : 0,
+    criterion: byPoints ? 'points' : 'wins',
+    ...(usesTarget && { targetWins }),
+    ...(mode === 'margin' && { winMargin }),
+    ...(mode === 'streak' && { streak }),
+    ...(mode === 'sets' && { sets: { giras: setGiras, count: setCount } }),
+    ...(mode === 'crown' && { crown: { by: crownBy, target: crownTarget } }),
+    ...(mode === 'giras' && suddenDeath && { suddenDeath }),
+    ...(mode !== 'crown' && vehicle && { vehicle }),
+    ...(allOrNothing && { allOrNothing }),
+  }
+  const whole = (n: number, min: number) => Number.isInteger(n) && n >= min
+  const goalOk = {
+    giras: whole(giraCount, 1),
+    target: whole(targetWins, 1),
+    margin: whole(targetWins, 1) && whole(winMargin, 2),
+    streak: whole(streak, 2),
+    sets: true,
+    crown: whole(crownTarget, 1),
+  }[mode]
+  const valid = name.trim() && playerIds.length >= 2 && goalOk
     && racePoints.length > 0 && [...racePoints, ...giraPoints].every(Number.isFinite)
 
   const create = async (e: FormEvent) => {
@@ -41,14 +74,15 @@ export default function Tournaments() {
     if (!valid || !activeSeason) return
     const id = crypto.randomUUID()
     const ok = await run(() => store.save('tournaments', {
-      id, seasonId: activeSeason.id, name: name.trim(), playerIds, entryMode,
-      giraCount: byTarget ? 0 : giraCount, criterion: byTarget ? 'wins' : criterion,
-      ...(byTarget && { targetWins }), ...(vehicle && { vehicle }),
-      ...(!byTarget && suddenDeath && { suddenDeath }), ...(needsRaces && { racesPerGira }),
+      id, seasonId: activeSeason.id, name: name.trim(), playerIds, entryMode: entry, ...settings,
       characterRule, racePoints, giraPoints, giraBonus, tournamentBonus, createdAt: Date.now(),
     } as { id: string }))
     if (ok) navigate(`/torneos/${id}`)
   }
+
+  const number = (label: string, value: number, set: (n: number) => void, min = 1) => (
+    <label>{label}<input type="number" onWheel={(e) => e.currentTarget.blur()} min={min} value={value} onChange={(e) => set(+e.target.value)} /></label>
+  )
 
   const list = [...league.tournaments].sort((a, b) => b.createdAt - a.createdAt)
 
@@ -66,8 +100,7 @@ export default function Tournaments() {
                 <span>{isFinished(t, league.giras)
                   ? `🏆 ${tournamentChampions(t, league.giras).map(nameOf).join(' y ')}${suddenDeathWinner(t, league.giras) ? ' ⚡ muerte súbita' : ''}`
                   : `En curso: ${progress(t, league.giras)}`}</span>
-                <small className="muted">{rulesSummary(t).slice(0, 4)
-                  .map((r) => (r.label === 'Personajes' ? r.value.split('.')[0] : r.value)).join(' · ')}</small>
+                <small className="muted">{shortRules(t)}</small>
               </Link>
             </li>
           ))}
@@ -98,57 +131,95 @@ export default function Tournaments() {
             <small>{CHARACTER_RULES[characterRule].help}</small>
           </label>
           <div className="grid2">
-            <label>El torneo termina
-              <select value={byTarget ? 'wins' : 'giras'} onChange={(e) => setByTarget(e.target.value === 'wins')}>
-                <option value="giras">Tras un número de giras</option>
-                <option value="wins">Al llegar a N victorias</option>
+            <label>Modo de torneo
+              <select value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
+                <option value="giras">Número de giras</option>
+                <option value="target">Meta de victorias</option>
+                <option value="margin">Ventaja de N</option>
+                <option value="crown">Doble corona</option>
+                <option value="streak">Racha</option>
+                <option value="sets">Por sets</option>
               </select>
             </label>
-            {byTarget
-              ? <label>Victorias para ganar<input type="number" onWheel={(e) => e.currentTarget.blur()} min="1" value={targetWins} onChange={(e) => setTargetWins(+e.target.value)} /></label>
-              : <label>Número de giras<input type="number" onWheel={(e) => e.currentTarget.blur()} min="1" value={giraCount} onChange={(e) => setGiraCount(+e.target.value)} /></label>}
-            <label>Tipo de giras
-              <select value={vehicle} onChange={(e) => setVehicle(e.target.value as Vehicle | '')}>
-                <option value="">Cualquiera</option>
-                <option value="pod">Solo podracing</option>
-                <option value="speeder">Solo speeders</option>
-              </select>
-            </label>
-            <label>Registro
-              <select value={entryMode} onChange={(e) => setEntryMode(e.target.value as EntryMode)}>
-                <option value="races">Carrera por carrera</option>
-                <option value="final">Solo el final de la gira</option>
-              </select>
-            </label>
-            {!byTarget && (
-              <label>Gana el torneo
-                <select value={criterion} onChange={(e) => setCriterion(e.target.value as Criterion)}>
-                  <option value="points">Quien sume más puntos</option>
-                  <option value="wins">Quien gane más giras</option>
+            {mode === 'giras' && (
+              <>
+                {number('Número de giras', giraCount, setGiraCount)}
+                <label>Gana el torneo
+                  <select value={criterion} onChange={(e) => setCriterion(e.target.value as Criterion)}>
+                    <option value="points">Quien sume más puntos</option>
+                    <option value="wins">Quien gane más giras</option>
+                  </select>
+                </label>
+              </>
+            )}
+            {usesTarget && number('Victorias para ganar', targetWins, setTargetWins)}
+            {mode === 'margin' && number('Ventaja mínima sobre el segundo', winMargin, setWinMargin, 2)}
+            {mode === 'streak' && number('Giras seguidas para ganar', streak, setStreak, 2)}
+            {mode === 'sets' && (
+              <>
+                <label>Cada set
+                  <select value={setGiras} onChange={(e) => setSetGiras(+e.target.value)}>
+                    {[3, 5, 9].map((n) => <option key={n} value={n}>Al mejor de {n} giras (gana con {Math.floor(n / 2) + 1})</option>)}
+                  </select>
+                </label>
+                <label>El torneo
+                  <select value={setCount} onChange={(e) => setSetCount(+e.target.value)}>
+                    {[1, 3, 5, 7].map((n) => <option key={n} value={n}>Al mejor de {n} {n === 1 ? 'set' : 'sets'}</option>)}
+                  </select>
+                </label>
+              </>
+            )}
+            {mode === 'crown' && (
+              <>
+                <label>La corona se gana
+                  <select value={crownBy} onChange={(e) => setCrownBy(e.target.value as Criterion)}>
+                    <option value="wins">Por giras ganadas</option>
+                    <option value="points">Por puntos</option>
+                  </select>
+                </label>
+                {crownBy === 'wins'
+                  ? number('Victorias en cada vehículo', crownWins, setCrownWins)
+                  : number('Puntos en cada vehículo', crownPoints, setCrownPoints)}
+              </>
+            )}
+            {mode !== 'crown' && (
+              <label>Tipo de giras
+                <select value={vehicle} onChange={(e) => setVehicle(e.target.value as Vehicle | '')}>
+                  <option value="">Cualquiera</option>
+                  <option value="pod">Solo podracing</option>
+                  <option value="speeder">Solo speeders</option>
                 </select>
               </label>
             )}
-            <label>Bono por gira ganada<input type="number" onWheel={(e) => e.currentTarget.blur()} min="0" value={giraBonus} onChange={(e) => setGiraBonus(+e.target.value)} /></label>
-            <label>Bono por torneo ganado<input type="number" onWheel={(e) => e.currentTarget.blur()} min="0" value={tournamentBonus} onChange={(e) => setTournamentBonus(+e.target.value)} /></label>
+            {byPoints && (
+              <label>Registro
+                <select value={entryMode} onChange={(e) => setEntryMode(e.target.value as EntryMode)}>
+                  <option value="races">Carrera por carrera ({RACES_PER_GIRA})</option>
+                  <option value="final">Solo el final de la gira</option>
+                </select>
+              </label>
+            )}
+            {number('Bono por gira ganada', giraBonus, setGiraBonus, 0)}
+            {number('Bono por torneo ganado', tournamentBonus, setTournamentBonus, 0)}
           </div>
-          {!byTarget && (
+          <label className="check">
+            <input type="checkbox" checked={allOrNothing} onChange={(e) => setAllOrNothing(e.target.checked)} />
+            Todo o nada
+          </label>
+          <p className="muted">Solo gana la gira quien llegue 1.º en la última carrera. Si ninguno lo logra, nadie suma puntos.</p>
+          {mode === 'giras' && (
             <>
               <label className="check">
                 <input type="checkbox" checked={suddenDeath} onChange={(e) => setSuddenDeath(e.target.checked)} />
                 Muerte súbita
               </label>
               <p className="muted">El torneo se cierra antes de tiempo si ya nadie puede alcanzar ni empatar al líder.</p>
-              {needsRaces && <label>Máximo de carreras por gira<input type="number" onWheel={(e) => e.currentTarget.blur()} min="1" value={racesPerGira} onChange={(e) => setRacesPerGira(+e.target.value)} /></label>}
             </>
           )}
-          <label>Puntos por posición en carrera (1.º, 2.º, …)<input value={raceTable} onChange={(e) => setRaceTable(e.target.value)} /></label>
-          {entryMode === 'final' && (
-            <>
-              <label>Carreras que tiene cada gira<input type="number" onWheel={(e) => e.currentTarget.blur()} min="1" value={racesPerGira} onChange={(e) => setRacesPerGira(+e.target.value)} /></label>
-              <label>Puntos por posición final de la gira<input value={giraTable || suggestedGiraTable} onChange={(e) => setGiraTable(e.target.value)} /></label>
-            </>
-          )}
-          <button disabled={!valid}>Crear torneo · {byTarget ? `meta ${targetWins} victorias` : `${giraCount} giras`}</button>
+          {entry === 'races'
+            ? <label>Puntos por posición en carrera (1.º, 2.º, …)<input value={raceTable} onChange={(e) => setRaceTable(e.target.value)} /></label>
+            : <label>Puntos por posición final de la gira (1.º, 2.º, …)<input value={giraTable || suggestedGiraTable} onChange={(e) => setGiraTable(e.target.value)} /></label>}
+          <button disabled={!valid}>Crear torneo · {goalText(settings as Tournament)}</button>
         </form>
       )}
     </>

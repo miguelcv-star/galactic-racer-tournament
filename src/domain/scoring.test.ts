@@ -145,6 +145,55 @@ describe('torneo por victorias', () => {
   })
 })
 
+describe('modos con meta', () => {
+  /** Una gira ganada por ana ('a') o beto ('b'); '-' = sin ganador. */
+  const run = (results: string, vehicle: (i: number) => Gira['vehicle'] = () => 'pod') =>
+    [...results].map((r, i) => gira(i + 1, [], {}, {
+      vehicle: vehicle(i),
+      final: r === 'a' ? { ana: 1, beto: 2 } : r === 'b' ? { ana: 2, beto: 1 } : { ana: 0, beto: 0 },
+    }))
+  const mode = (over: Partial<Tournament>) => t({ entryMode: 'final', criterion: 'wins', giraCount: 0, characterRule: 'free', ...over })
+  const champions = (over: Partial<Tournament>, results: string) => tournamentChampions(mode(over), run(results))
+
+  it('ventaja de N: exige la meta y la diferencia', () => {
+    const rule = { targetWins: 3, winMargin: 2 }
+    expect(champions(rule, 'ababa')).toEqual([])
+    expect(champions(rule, 'ababaa')).toEqual(['ana'])
+  })
+  it('racha: una gira perdida o desierta la corta', () => {
+    expect(champions({ streak: 3 }, 'aabaa-a')).toEqual([])
+    expect(champions({ streak: 3 }, 'aabbb')).toEqual(['beto'])
+  })
+  it('por sets: gana quien se lleve más sets aunque sume menos giras', () => {
+    const rule = { sets: { giras: 3, count: 3 } }
+    // ana gana un set 2-1, beto otro 2-0 y ana el decisivo 2-0.
+    expect(champions(rule, 'abab')).toEqual([])
+    expect(champions(rule, 'ababa' + 'bb' + 'aa')).toEqual(['ana'])
+    expect(tournamentStandings(mode(rule), run('aba' + 'bb' + 'aa'))[0].playerId).toBe('ana')
+  })
+  it('doble corona: hay que alcanzar la meta en los dos vehículos', () => {
+    const rule = mode({ crown: { by: 'wins', target: 2 } })
+    const vehicle = (i: number) => (i < 3 ? 'pod' as const : 'speeder' as const)
+    expect(tournamentChampions(rule, run('aaab', vehicle))).toEqual([])
+    expect(tournamentChampions(rule, run('aaaaa', vehicle))).toEqual(['ana'])
+  })
+  it('doble corona por puntos cuenta el bono de gira', () => {
+    const rule = mode({ crown: { by: 'points', target: 70 }, criterion: 'points' })
+    expect(tournamentChampions(rule, run('aa', (i) => (i ? 'speeder' : 'pod')))).toEqual(['ana'])
+  })
+  it('todo o nada: sin llegar 1.º nadie gana ni suma', () => {
+    const rule = mode({ allOrNothing: true, criterion: 'points' })
+    const second = gira(1, [], {}, { final: { ana: 2, beto: 3 } })
+    expect(giraWinner(rule, second)).toBeNull()
+    expect(tournamentStandings(rule, [second]).map((r) => r.points)).toEqual([0, 0])
+    expect(tournamentStandings(rule, run('a')).map((r) => r.points)).toEqual([70, 0])
+  })
+  it('carrera a carrera: la última decide la gira y todas suman', () => {
+    const g = gira(1, [{ ana: 1, beto: 2 }, { ana: 1, beto: 2 }, { ana: 3, beto: 2 }])
+    expect(giraWinner(t(), g)).toBe('beto')
+  })
+})
+
 describe('muerte súbita', () => {
   const win = (order: number) => gira(order, [{ ana: 1, beto: 2 }])
   const wins = t({ suddenDeath: true, criterion: 'wins', giraCount: 5 })
@@ -156,10 +205,12 @@ describe('muerte súbita', () => {
   })
   it('por puntos: cuenta las carreras y bonos que faltan', () => {
     // Ventaja de 13 por gira ganada (15 + 10 - 12); en juego, 25 por gira restante.
-    const points = t({ suddenDeath: true, giraCount: 4, racesPerGira: 1 })
-    expect(suddenDeathWinner(points, [win(1), win(2)])).toBeNull()
-    expect(suddenDeathWinner(points, [win(1), win(2), win(3)])).toBe('ana')
-    expect(suddenDeathWinner({ ...points, racesPerGira: undefined }, [win(1), win(2), win(3)])).toBeNull()
+    const points = t({ suddenDeath: true, giraCount: 4, entryMode: 'final', giraPoints: DEFAULT_RACE_POINTS })
+    const g = (order: number) => gira(order, [], {}, { final: { ana: 1, beto: 2 } })
+    expect(suddenDeathWinner(points, [g(1), g(2)])).toBeNull()
+    expect(suddenDeathWinner(points, [g(1), g(2), g(3)])).toBe('ana')
+    // Carrera a carrera quedan hasta 6 carreras por gira: todavía se puede remontar.
+    expect(suddenDeathWinner({ ...points, entryMode: 'races' }, [win(1), win(2), win(3)])).toBeNull()
   })
   it('por puntos con solo el final de la gira', () => {
     const final = t({ suddenDeath: true, giraCount: 3, entryMode: 'final', giraPoints: [60, 10], giraBonus: 0 })
